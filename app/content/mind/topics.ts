@@ -101,6 +101,7 @@ export const TOPICS: MindTopic[] = [
       { id: "reward-shaping", label: "Reward shaping" },
       { id: "off-policy", label: "Off-policy & staleness" },
       { id: "failure-modes", label: "Failure modes" },
+      { id: "hyperparameters", label: "Hyperparameters" },
     ],
   },
   {

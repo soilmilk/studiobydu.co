@@ -50,6 +50,20 @@ const still: Variants = {
 // Small fixed offsets so the pills sit like a loose cloud rather than a grid.
 const jitter = (i: number) => ({ x: ((i * 37) % 23) - 11, y: ((i * 53) % 27) - 13 });
 
+const drift = (i: number) => {
+  const ax = 8 + (i % 4) * 2.5;
+  const ay = 10 + ((i * 3) % 5) * 2;
+  return { x: [0, ax, 0, -ax, 0], y: [0, -ay, 0, ay * 0.7, 0], rotate: [0, 1.2, 0, -1.2, 0] };
+};
+const driftTiming = (i: number) => {
+  const loop = { repeat: Infinity, ease: "easeInOut" as const };
+  return {
+    x: { ...loop, duration: 7 + (i % 5) * 1.3, delay: -((i * 1.7) % 6) },
+    y: { ...loop, duration: 5.5 + ((i * 2) % 7) * 0.9, delay: -((i * 1.1) % 5) },
+    rotate: { ...loop, duration: 9 + (i % 3) * 2, delay: -((i * 0.9) % 4) },
+  };
+};
+
 function Pill({
   i,
   big,
@@ -74,8 +88,10 @@ function Pill({
           const r = e.currentTarget.getBoundingClientRect();
           onPick({ x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight });
         }}
-        animate={reduced ? undefined : { y: [0, -7, 0] }}
-        transition={reduced ? undefined : { duration: 3.4 + (i % 5) * 0.5, repeat: Infinity, ease: "easeInOut", delay: (i % 7) * 0.35 }}
+        // Each pill drifts on its own slow loop: x and y run at different periods so the path never
+        // repeats in step with its neighbours, which reads as floating rather than bouncing.
+        animate={reduced ? undefined : drift(i)}
+        transition={reduced ? undefined : driftTiming(i)}
         className={`inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white text-black transition-colors hover:border-black hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-neutral-700 dark:bg-black dark:text-white dark:hover:border-white dark:hover:bg-neutral-950 ${
           big ? "px-6 py-3 text-[20px]" : "px-5 py-2 text-[16px]"
         }`}
