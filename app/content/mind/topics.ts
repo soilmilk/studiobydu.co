@@ -1,20 +1,23 @@
 /**
  * The brain dump: what opens when you click the drawing on the homepage.
  *
- * Two levels only: topics (the first pills) and their subtopics (the second pills).
- * A subtopic's notes live in   app/content/mind/notes/<topic id>/<subtopic id>.md
- * Markdown with LaTeX: $inline$ and $$display$$. A subtopic without a file shows
- * "Nothing written here yet." Subtopics that have notes get a dot on their pill.
+ * A tree of pills. The first screen shows the top layer (thoughts, tech, worldview, health);
+ * clicking a pill zooms into its children. A node with children is a branch; a node
+ * without is a leaf, and clicking a leaf opens its notes.
  *
- * To add a topic or subtopic, add it here. Ids are used in file names, so keep
- * them lowercase-with-dashes and don't rename one that already has notes.
- * Topics come from the Frontier AI study plan (Dec 2026 - Fall 2027).
+ * A leaf's notes live at   app/content/mind/notes/<id>/<id>/.../<leaf id>.md
+ * following its path, e.g. tech/rl/hyperparameters.md or thoughts/writing.md.
+ * Markdown with LaTeX: $inline$ and $$display$$. A leaf without a file shows
+ * "Nothing written here yet." Leaves that have notes get a dot on their pill.
+ *
+ * To add a node, add it here. Ids are used in file paths, so keep them
+ * lowercase-with-dashes and don't rename one that already has notes.
+ * The tech topics come from the Frontier AI study plan (Dec 2026 - Fall 2027).
  */
 
-export type MindSub = { id: string; label: string };
-export type MindTopic = { id: string; label: string; children: MindSub[] };
+export type MindNode = { id: string; label: string; children?: MindNode[] };
 
-export const TOPICS: MindTopic[] = [
+const TECH: MindNode[] = [
   {
     id: "ml",
     label: "ML",
@@ -131,5 +134,32 @@ export const TOPICS: MindTopic[] = [
       { id: "greedy", label: "Greedy" },
       { id: "backtracking", label: "Backtracking" },
     ],
+  },
+];
+
+export const TOPICS: MindNode[] = [
+  {
+    id: "thoughts",
+    label: "thoughts",
+    children: [
+      { id: "writing", label: "writing" },
+      { id: "musings", label: "musings" },
+      { id: "scratchpad", label: "scratchpad" },
+    ],
+  },
+  { id: "tech", label: "tech", children: TECH },
+  {
+    id: "worldview",
+    label: "worldview",
+    children: [
+      { id: "chinese", label: "chinese" },
+      { id: "philosophy", label: "philosophy" },
+      { id: "travel", label: "travel" },
+    ],
+  },
+  {
+    id: "health",
+    label: "health",
+    children: [{ id: "weights", label: "weights" }],
   },
 ];

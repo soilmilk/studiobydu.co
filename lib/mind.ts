@@ -2,10 +2,10 @@ import fs from "fs";
 import path from "path";
 import { Marked } from "marked";
 import markedKatex from "marked-katex-extension";
-import { TOPICS } from "../app/content/mind/topics";
+import { TOPICS, type MindNode } from "../app/content/mind/topics";
 
-export type MindSubData = { id: string; label: string; html: string | null };
-export type MindTopicData = { id: string; label: string; children: MindSubData[] };
+/** A branch has children (and no notes); a leaf has children: null and its notes as HTML (null if none yet). */
+export type MindNodeData = { id: string; label: string; html: string | null; children: MindNodeData[] | null };
 
 const NOTES_DIR = path.join(process.cwd(), "app/content/mind/notes");
 
@@ -34,15 +34,17 @@ function endListsOnPlainLines(src: string) {
   return out.join("\n");
 }
 
-/** The brain-dump tree, with each subtopic's notes rendered to HTML (null if none yet). */
-export function loadMind(): MindTopicData[] {
-  return TOPICS.map((t) => ({
-    id: t.id,
-    label: t.label,
-    children: t.children.map((s) => {
-      const file = path.join(NOTES_DIR, t.id, `${s.id}.md`);
-      const src = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : "";
-      return { id: s.id, label: s.label, html: src ? (md.parse(endListsOnPlainLines(src), { async: false }) as string) : null };
-    }),
-  }));
+function load(node: MindNode, dir: string[]): MindNodeData {
+  if (node.children?.length) {
+    return { id: node.id, label: node.label, html: null, children: node.children.map((c) => load(c, [...dir, node.id])) };
+  }
+  const file = path.join(NOTES_DIR, ...dir, `${node.id}.md`);
+  const src = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : "";
+  const html = src ? (md.parse(endListsOnPlainLines(src), { async: false }) as string) : null;
+  return { id: node.id, label: node.label, html, children: null };
+}
+
+/** The brain-dump tree, with each leaf's notes rendered to HTML. */
+export function loadMind(): MindNodeData[] {
+  return TOPICS.map((t) => load(t, []));
 }

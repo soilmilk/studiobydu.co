@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { MindTopicData } from "@/lib/mind";
+import type { MindNodeData } from "@/lib/mind";
 
 const SRC = "/media/boy-outline.png";
 // The emptiest point inside the hair, measured from the drawing: centre (x, y) and the radius
@@ -103,12 +103,11 @@ function Pill({
   );
 }
 
-export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
+export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   const reduced = !!useReducedMotion();
   const [phase, setPhase] = useState<Phase>("closed");
   const [geo, setGeo] = useState<Geo | null>(null);
-  const [topicId, setTopicId] = useState<string | null>(null);
-  const [subId, setSubId] = useState<string | null>(null);
+  const [path, setPath] = useState<string[]>([]); // ids from the top layer down to the current node
   const [custom, setCustom] = useState<Custom>({ dir: "in", o: CENTER });
   const imgRef = useRef<HTMLImageElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -118,8 +117,17 @@ export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
   phaseRef.current = phase;
   const origins = useRef<Record<string, Origin>>({}); // where each pill sat, to zoom back out to it
 
-  const topic = mind.find((t) => t.id === topicId) ?? null;
-  const sub = topic?.children.find((s) => s.id === subId) ?? null;
+  // The nodes along the path. trail[trail.length - 1] is the current one (none at the top layer).
+  const trail: MindNodeData[] = [];
+  let level: MindNodeData[] | null = mind;
+  for (const id of path) {
+    const n: MindNodeData | undefined = level?.find((c) => c.id === id);
+    if (!n) break;
+    trail.push(n);
+    level = n.children;
+  }
+  const node = trail[trail.length - 1] ?? null;
+  const pills = node ? node.children : mind; // null when the current node is a leaf
 
   const measure = useCallback((): Geo | null => {
     const el = imgRef.current;
@@ -140,8 +148,7 @@ export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
   }, []);
 
   const reset = () => {
-    setTopicId(null);
-    setSubId(null);
+    setPath([]);
     setCustom({ dir: "in", o: CENTER });
   };
 
@@ -156,8 +163,7 @@ export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
   };
 
   const beginClose = useCallback(() => {
-    setTopicId(null);
-    setSubId(null);
+    setPath([]);
     if (location.hash === "#brain") history.replaceState(null, "", location.pathname + location.search);
     if (reduced) {
       setPhase("closed");
@@ -173,14 +179,10 @@ export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
   }, [beginClose]);
 
   const up = useCallback(() => {
-    if (subId && topicId) {
-      setCustom({ dir: "out", o: origins.current[`${topicId}/${subId}`] ?? CENTER });
-      setSubId(null);
-    } else if (topicId) {
-      setCustom({ dir: "out", o: origins.current[topicId] ?? CENTER });
-      setTopicId(null);
-    } else close();
-  }, [close, subId, topicId]);
+    if (!path.length) return close();
+    setCustom({ dir: "out", o: origins.current[path.join("/")] ?? CENTER });
+    setPath(path.slice(0, -1));
+  }, [close, path]);
 
   // Open straight into the brain dump when the page is loaded at /#brain.
   useEffect(() => {
@@ -222,19 +224,15 @@ export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, up]);
 
-  const pickTopic = (id: string, o: Origin) => {
-    origins.current[id] = o;
+  const pick = (id: string, o: Origin) => {
+    const next = [...path, id];
+    origins.current[next.join("/")] = o;
     setCustom({ dir: "in", o });
-    setTopicId(id);
-  };
-  const pickSub = (id: string, o: Origin) => {
-    origins.current[`${topicId}/${id}`] = o;
-    setCustom({ dir: "in", o });
-    setSubId(id);
+    setPath(next);
   };
 
   const flying = (phase === "diving" || phase === "surfacing") && geo && !reduced;
-  const key = sub ? `${topicId}/${subId}` : topic ? topicId! : "root";
+  const key = path.length ? path.join("/") : "root";
 
   return (
     <>
@@ -318,8 +316,7 @@ export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
                 ← back
               </button>
               <span className="text-neutral-400 dark:text-neutral-500">
-                brain dump{topic && ` / ${topic.label}`}
-                {sub && ` / ${sub.label}`}
+                {["brain dump", ...trail.map((n) => n.label)].join(" / ")}
               </span>
             </div>
 
@@ -333,42 +330,47 @@ export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
                 exit="exit"
                 className="absolute inset-0"
               >
-                {!topic && (
+                {pills && (
                   <div className="flex h-full flex-col items-center justify-center px-6">
-                    <p className="mb-10 text-[15px] text-neutral-400 dark:text-neutral-500">
-                      topics:
-                    </p>
-                    <div className="flex max-w-3xl flex-wrap justify-center gap-x-5 gap-y-7">
-                      {mind.map((t, i) => (
-                        <Pill key={t.id} i={i} big reduced={reduced} onPick={(o) => pickTopic(t.id, o)}>
-                          {t.label}
-                          <span className="text-[14px] text-neutral-400 dark:text-neutral-500">{t.children.length}</span>
+                    {node ? (
+                      <h2 className="mb-10 text-3xl font-semibold tracking-tight">{node.label}</h2>
+                    ) : (
+                      <p className="mb-10 text-[15px] text-neutral-400 dark:text-neutral-500">topics:</p>
+                    )}
+                    <div
+                      className={`flex max-w-3xl flex-wrap justify-center ${node ? "gap-x-4 gap-y-6" : "gap-x-5 gap-y-7"}`}
+                    >
+                      {pills.map((c, i) => (
+                        <Pill
+                          key={c.id}
+                          i={i + path.length * 3}
+                          big={!node}
+                          dot={!!c.html}
+                          reduced={reduced}
+                          onPick={(o) => pick(c.id, o)}
+                        >
+                          {c.label}
+                          {c.children && (
+                            <span className="text-[14px] text-neutral-400 dark:text-neutral-500">{c.children.length}</span>
+                          )}
                         </Pill>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {topic && !sub && (
-                  <div className="flex h-full flex-col items-center justify-center px-6">
-                    <h2 className="mb-10 text-3xl font-semibold tracking-tight">{topic.label}</h2>
-                    <div className="flex max-w-3xl flex-wrap justify-center gap-x-4 gap-y-6">
-                      {topic.children.map((s, i) => (
-                        <Pill key={s.id} i={i + 3} dot={!!s.html} reduced={reduced} onPick={(o) => pickSub(s.id, o)}>
-                          {s.label}
-                        </Pill>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {topic && sub && (
+                {node && !pills && (
                   <div className="h-full overflow-y-auto px-6 pb-24 pt-24">
                     <article className="mx-auto max-w-2xl text-[17px] leading-relaxed">
-                      <p className="text-[15px] text-neutral-400 dark:text-neutral-500">{topic.label}</p>
-                      <h2 className="mt-1 text-3xl font-semibold tracking-tight">{sub.label}</h2>
-                      {sub.html ? (
-                        <div className="mind-note mt-8" dangerouslySetInnerHTML={{ __html: sub.html }} />
+                      <p className="text-[15px] text-neutral-400 dark:text-neutral-500">
+                        {trail
+                          .slice(0, -1)
+                          .map((n) => n.label)
+                          .join(" / ")}
+                      </p>
+                      <h2 className="mt-1 text-3xl font-semibold tracking-tight">{node.label}</h2>
+                      {node.html ? (
+                        <div className="mind-note mt-8" dangerouslySetInnerHTML={{ __html: node.html }} />
                       ) : (
                         <p className="mt-8 text-neutral-400 dark:text-neutral-500">Nothing written here yet.</p>
                       )}

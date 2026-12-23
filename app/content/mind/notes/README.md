@@ -1,7 +1,7 @@
 # Brain dump notes
 
-One Markdown file per subtopic: `<topic id>/<subtopic id>.md`, using the ids in `../topics.ts`.
-For example, notes for RL → PPO go in `rl/ppo.md`.
+One Markdown file per leaf (a pill with no children), at its path of ids from `../topics.ts`.
+For example, notes for Tech → RL → PPO go in `tech/rl/ppo.md`, and Thoughts → Writing in `thoughts/writing.md`.
 
 Write normal Markdown. Math uses LaTeX: `$...$` inline and `$$...$$` on its own lines for display.
 
@@ -14,4 +14,4 @@ L^{\text{CLIP}}(\theta) = \mathbb{E}_t\left[\min\left(r_t(\theta)\hat A_t,\ \tex
 $$
 ```
 
-A subtopic with a file gets a blue dot on its pill. Files are read at build time, so commit and push to publish.
+A leaf with a file gets a blue dot on its pill. Files are read at build time, so commit and push to publish.
