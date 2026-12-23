@@ -56,8 +56,8 @@ export default function HomePage() {
             Before that, I helped launch an esports league that went viral (shoutout{" "}
             <A href="https://www.instagram.com/andrewjiohkang/">@andrewjiohkang</A>). In high school, I built{" "}
             <A href="https://micahsbackpack.org/mobile-app/">mobile apps</A> from scratch and{" "}
-            <A href="https://www.youtube.com/watch?v=hzuFOeITSY0">stole sinks</A> from bathrooms. Our{" "}
-            <A href="https://mualphatheta.org/">local chapter</A> also became the largest club in school history.
+            <A href="https://www.youtube.com/watch?v=hzuFOeITSY0">stole sinks</A> from school bathrooms. Our{" "}
+            <A href="https://mualphatheta.org/">ΜΑΘ chapter</A> also became the largest club in school history.
           </p>
           <p>Currently interested in early-stage startups, AI infrastructure, and renewable energy.</p>
           <p>
