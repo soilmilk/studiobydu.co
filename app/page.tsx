@@ -1,4 +1,6 @@
-import Image from "next/image";
+import "katex/dist/katex.min.css";
+import BrainZoom from "./components/mind/BrainZoom";
+import { loadMind } from "@/lib/mind";
 import LocalTime from "./components/LocalTime";
 
 const link = "text-blue-600 hover:underline dark:text-blue-400";
@@ -17,6 +19,7 @@ function A({ href, children }: { href: string; children: React.ReactNode }) {
 }
 
 export default function HomePage() {
+  const mind = loadMind();
   return (
     <div className="font-sans">
       <div className="mx-auto max-w-2xl px-6 py-20 text-[17px] leading-relaxed">
@@ -32,14 +35,7 @@ export default function HomePage() {
             </p>
             <LocalTime />
           </div>
-          <Image
-            src="/media/boy-outline.png"
-            alt="Line drawing of a boy asleep at a desk"
-            width={1254}
-            height={1254}
-            priority
-            className="h-auto w-32 shrink-0 invert dark:invert-0 sm:w-40"
-          />
+          <BrainZoom mind={mind} />
         </div>
 
         <div className="mt-10 space-y-5">
@@ -57,7 +53,7 @@ export default function HomePage() {
             <A href="https://www.instagram.com/andrewjiohkang/">@andrewjiohkang</A>). In high school, I built{" "}
             <A href="https://micahsbackpack.org/mobile-app/">mobile apps</A> from scratch and{" "}
             <A href="https://www.youtube.com/watch?v=hzuFOeITSY0">stole sinks</A> from school bathrooms. Our{" "}
-            <A href="https://mualphatheta.org/">ΜΑΘ chapter</A> also became the largest club in school history.
+            <A href="https://mualphatheta.org/">ΜΑΘ club</A> also became the largest in school history.
           </p>
           <p>Currently interested in early-stage startups, AI infrastructure, and renewable energy.</p>
           <p>

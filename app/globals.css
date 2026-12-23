@@ -297,3 +297,22 @@
 }
 .nb-ref-flash { animation: nb-ref-flash 0.9s ease-in-out 2; }
 @media (prefers-reduced-motion: reduce) { .nb-ref-flash { animation: none; } }
+
+/* ---------- Brain dump notes (homepage drawing → topic → subtopic) ---------- */
+.mind-note > * + * { margin-top: 1em; }
+.mind-note h2 { font-size: 1.35em; font-weight: 600; margin-top: 1.8em; }
+.mind-note h3 { font-size: 1.12em; font-weight: 600; margin-top: 1.5em; }
+.mind-note ul { list-style: disc; padding-left: 1.4em; }
+.mind-note ol { list-style: decimal; padding-left: 1.4em; }
+.mind-note li + li { margin-top: 0.3em; }
+.mind-note a { color: rgb(37 99 235); }
+.dark .mind-note a { color: rgb(96 165 250); }
+.mind-note a:hover { text-decoration: underline; }
+.mind-note blockquote { border-left: 2px solid rgb(212 212 212); padding-left: 1em; color: rgb(82 82 82); }
+.dark .mind-note blockquote { border-color: rgb(64 64 64); color: rgb(163 163 163); }
+.mind-note code { font-size: 0.9em; background: rgb(245 245 245); padding: 0.1em 0.35em; border-radius: 4px; }
+.dark .mind-note code { background: rgb(23 23 23); }
+.mind-note pre { background: rgb(245 245 245); padding: 1em; border-radius: 8px; overflow-x: auto; }
+.dark .mind-note pre { background: rgb(23 23 23); }
+.mind-note pre code { background: none; padding: 0; }
+.mind-note .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25em 0; }

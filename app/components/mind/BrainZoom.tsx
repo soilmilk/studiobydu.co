@@ -1,0 +1,369 @@
+"use client";
+
+import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { MindTopicData } from "@/lib/mind";
+
+const SRC = "/media/boy-outline.png";
+// The emptiest point inside the hair, measured from the drawing: centre (x, y) and the radius
+// of line-free space around it, as fractions of the image width. The dive aims here.
+const HEAD = { x: 0.421, y: 0.274, r: 0.148 };
+const INK = "invert dark:invert-0"; // white lines in dark mode, black in light mode
+
+type Phase = "closed" | "diving" | "open" | "surfacing";
+type Geo = { left: number; top: number; width: number; height: number; dx: number; dy: number; s: number };
+type Origin = { x: number; y: number }; // fraction of the viewport
+type Custom = { dir: "in" | "out"; o: Origin };
+
+const CENTER: Origin = { x: 0.5, y: 0.5 };
+
+const views: Variants = {
+  initial: ({ dir, o }: Custom) => ({
+    opacity: 0,
+    scale: dir === "in" ? 0.3 : 2.6,
+    originX: o.x,
+    originY: o.y,
+  }),
+  animate: ({ o }: Custom) => ({
+    opacity: 1,
+    scale: 1,
+    originX: o.x,
+    originY: o.y,
+    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], originX: { duration: 0 }, originY: { duration: 0 } },
+  }),
+  exit: ({ dir, o }: Custom) => ({
+    opacity: 0,
+    scale: dir === "in" ? 2.6 : 0.3,
+    originX: o.x,
+    originY: o.y,
+    transition: { duration: 0.3, ease: [0.55, 0, 1, 0.45], originX: { duration: 0 }, originY: { duration: 0 } },
+  }),
+};
+
+const still: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.2 } },
+  exit: { opacity: 0, transition: { duration: 0.15 } },
+};
+
+// Small fixed offsets so the pills sit like a loose cloud rather than a grid.
+const jitter = (i: number) => ({ x: ((i * 37) % 23) - 11, y: ((i * 53) % 27) - 13 });
+
+function Pill({
+  i,
+  big,
+  dot,
+  reduced,
+  onPick,
+  children,
+}: {
+  i: number;
+  big?: boolean;
+  dot?: boolean;
+  reduced: boolean;
+  onPick: (o: Origin) => void;
+  children: React.ReactNode;
+}) {
+  const j = jitter(i);
+  return (
+    <div style={{ transform: `translate(${j.x}px, ${j.y}px)` }}>
+      <motion.button
+        type="button"
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          onPick({ x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight });
+        }}
+        animate={reduced ? undefined : { y: [0, -7, 0] }}
+        transition={reduced ? undefined : { duration: 3.4 + (i % 5) * 0.5, repeat: Infinity, ease: "easeInOut", delay: (i % 7) * 0.35 }}
+        className={`inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white text-black transition-colors hover:border-black hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-neutral-700 dark:bg-black dark:text-white dark:hover:border-white dark:hover:bg-neutral-950 ${
+          big ? "px-6 py-3 text-[20px]" : "px-5 py-2 text-[16px]"
+        }`}
+      >
+        {children}
+        {dot && <span aria-label="has notes" className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />}
+      </motion.button>
+    </div>
+  );
+}
+
+export default function BrainZoom({ mind }: { mind: MindTopicData[] }) {
+  const reduced = !!useReducedMotion();
+  const [phase, setPhase] = useState<Phase>("closed");
+  const [geo, setGeo] = useState<Geo | null>(null);
+  const [topicId, setTopicId] = useState<string | null>(null);
+  const [subId, setSubId] = useState<string | null>(null);
+  const [custom, setCustom] = useState<Custom>({ dir: "in", o: CENTER });
+  const imgRef = useRef<HTMLImageElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const pushed = useRef(false);
+  const phaseRef = useRef<Phase>("closed");
+  phaseRef.current = phase;
+  const origins = useRef<Record<string, Origin>>({}); // where each pill sat, to zoom back out to it
+
+  const topic = mind.find((t) => t.id === topicId) ?? null;
+  const sub = topic?.children.find((s) => s.id === subId) ?? null;
+
+  const measure = useCallback((): Geo | null => {
+    const el = imgRef.current;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    return {
+      left: r.left,
+      top: r.top,
+      width: r.width,
+      height: r.height,
+      dx: vw / 2 - (r.left + HEAD.x * r.width),
+      dy: vh / 2 - (r.top + HEAD.y * r.height),
+      // big enough that the line-free space around the head point covers the whole screen
+      s: (1.2 * Math.hypot(vw, vh)) / 2 / (HEAD.r * r.width),
+    };
+  }, []);
+
+  const reset = () => {
+    setTopicId(null);
+    setSubId(null);
+    setCustom({ dir: "in", o: CENTER });
+  };
+
+  const open = () => {
+    if (phase !== "closed") return;
+    reset();
+    history.pushState({ brain: true }, "", "#brain");
+    pushed.current = true;
+    if (reduced) return setPhase("open");
+    setGeo(measure());
+    setPhase("diving");
+  };
+
+  const beginClose = useCallback(() => {
+    setTopicId(null);
+    setSubId(null);
+    if (location.hash === "#brain") history.replaceState(null, "", location.pathname + location.search);
+    if (reduced) {
+      setPhase("closed");
+      return;
+    }
+    setGeo(measure());
+    setPhase("surfacing");
+  }, [measure, reduced]);
+
+  const close = useCallback(() => {
+    if (pushed.current && location.hash === "#brain") history.back(); // popstate finishes the close
+    else beginClose();
+  }, [beginClose]);
+
+  const up = useCallback(() => {
+    if (subId && topicId) {
+      setCustom({ dir: "out", o: origins.current[`${topicId}/${subId}`] ?? CENTER });
+      setSubId(null);
+    } else if (topicId) {
+      setCustom({ dir: "out", o: origins.current[topicId] ?? CENTER });
+      setTopicId(null);
+    } else close();
+  }, [close, subId, topicId]);
+
+  // Open straight into the brain dump when the page is loaded at /#brain.
+  useEffect(() => {
+    if (location.hash === "#brain") setPhase("open");
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => {
+      if (location.hash !== "#brain" && phaseRef.current !== "closed") {
+        pushed.current = false;
+        beginClose();
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [beginClose]);
+
+  useEffect(() => {
+    if (phase === "closed") return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "open") backRef.current?.focus();
+    if (phase === "closed") btnRef.current?.blur();
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "open") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") up();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, up]);
+
+  const pickTopic = (id: string, o: Origin) => {
+    origins.current[id] = o;
+    setCustom({ dir: "in", o });
+    setTopicId(id);
+  };
+  const pickSub = (id: string, o: Origin) => {
+    origins.current[`${topicId}/${id}`] = o;
+    setCustom({ dir: "in", o });
+    setSubId(id);
+  };
+
+  const flying = (phase === "diving" || phase === "surfacing") && geo && !reduced;
+  const key = sub ? `${topicId}/${subId}` : topic ? topicId! : "root";
+
+  return (
+    <>
+      {/* The drawing itself isn't interactive. A barely visible point inside the head is:
+          it grows a little on hover, and clicking it dives in. The hit area is larger than the dot. */}
+      <div className="relative shrink-0" style={{ visibility: phase === "closed" ? "visible" : "hidden" }}>
+        <Image
+          ref={imgRef}
+          src={SRC}
+          alt="Line drawing of a boy asleep at a desk"
+          width={1254}
+          height={1254}
+          priority
+          unoptimized
+          className={`h-auto w-32 sm:w-40 ${INK}`}
+        />
+        <button
+          ref={btnRef}
+          type="button"
+          onClick={open}
+          aria-label="Open my brain dump"
+          className="group absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-zoom-in items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+          style={{ left: `${HEAD.x * 100}%`, top: `${HEAD.y * 100}%` }}
+        >
+          <span className="h-[3px] w-[3px] rounded-full bg-black/25 transition-all duration-300 group-hover:h-[7px] group-hover:w-[7px] group-hover:bg-black/70 group-focus-visible:bg-black/70 dark:bg-white/25 dark:group-hover:bg-white/80 dark:group-focus-visible:bg-white/80" />
+        </button>
+      </div>
+
+      {/* the dive: page fades out while the drawing grows until the inside of the head fills the screen.
+          The backdrop stays up while the brain dump is open, so nothing flashes through as it fades in. */}
+      {phase !== "closed" && !reduced && (
+        <motion.div
+          aria-hidden
+          className="fixed inset-0 z-[60] bg-white dark:bg-black"
+          initial={{ opacity: phase === "diving" ? 0 : 1 }}
+          animate={{ opacity: phase === "diving" ? 1 : 0 }}
+          transition={{ duration: 0.55, delay: phase === "diving" ? 0.05 : 0.45 }}
+        />
+      )}
+      {flying && geo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <motion.img
+          key={phase}
+          src={SRC}
+          alt=""
+          aria-hidden
+          className={`pointer-events-none fixed z-[61] max-w-none ${INK}`}
+          style={{
+            left: geo.left,
+            top: geo.top,
+            width: geo.width,
+            height: geo.height,
+            transformOrigin: `${HEAD.x * 100}% ${HEAD.y * 100}%`,
+          }}
+          initial={phase === "diving" ? { x: 0, y: 0, scale: 1 } : { x: geo.dx, y: geo.dy, scale: geo.s }}
+          animate={phase === "diving" ? { x: geo.dx, y: geo.dy, scale: geo.s } : { x: 0, y: 0, scale: 1 }}
+          transition={{ duration: 1.0, ease: phase === "diving" ? [0.6, 0, 0.9, 0.3] : [0.1, 0.7, 0.4, 1] }}
+          onAnimationComplete={() => setPhase(phase === "diving" ? "open" : "closed")}
+        />
+      )}
+
+      <AnimatePresence>
+        {phase === "open" && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Brain dump"
+            className="fixed inset-0 z-[62] overflow-hidden bg-white font-sans text-black dark:bg-black dark:text-white"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <div className="absolute left-0 right-0 top-0 z-10 flex items-center gap-3 px-6 py-5 text-[15px]">
+              <button
+                ref={backRef}
+                type="button"
+                onClick={up}
+                className="rounded text-blue-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-blue-400"
+              >
+                ← back
+              </button>
+              <span className="text-neutral-400 dark:text-neutral-500">
+                brain dump{topic && ` / ${topic.label}`}
+                {sub && ` / ${sub.label}`}
+              </span>
+            </div>
+
+            <AnimatePresence mode="wait" custom={custom} initial={false}>
+              <motion.div
+                key={key}
+                custom={custom}
+                variants={reduced ? still : views}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="absolute inset-0"
+              >
+                {!topic && (
+                  <div className="flex h-full flex-col items-center justify-center px-6">
+                    <p className="mb-10 text-[15px] text-neutral-400 dark:text-neutral-500">
+                      topics:
+                    </p>
+                    <div className="flex max-w-3xl flex-wrap justify-center gap-x-5 gap-y-7">
+                      {mind.map((t, i) => (
+                        <Pill key={t.id} i={i} big reduced={reduced} onPick={(o) => pickTopic(t.id, o)}>
+                          {t.label}
+                          <span className="text-[14px] text-neutral-400 dark:text-neutral-500">{t.children.length}</span>
+                        </Pill>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {topic && !sub && (
+                  <div className="flex h-full flex-col items-center justify-center px-6">
+                    <h2 className="mb-10 text-3xl font-semibold tracking-tight">{topic.label}</h2>
+                    <div className="flex max-w-3xl flex-wrap justify-center gap-x-4 gap-y-6">
+                      {topic.children.map((s, i) => (
+                        <Pill key={s.id} i={i + 3} dot={!!s.html} reduced={reduced} onPick={(o) => pickSub(s.id, o)}>
+                          {s.label}
+                        </Pill>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {topic && sub && (
+                  <div className="h-full overflow-y-auto px-6 pb-24 pt-24">
+                    <article className="mx-auto max-w-2xl text-[17px] leading-relaxed">
+                      <p className="text-[15px] text-neutral-400 dark:text-neutral-500">{topic.label}</p>
+                      <h2 className="mt-1 text-3xl font-semibold tracking-tight">{sub.label}</h2>
+                      {sub.html ? (
+                        <div className="mind-note mt-8" dangerouslySetInnerHTML={{ __html: sub.html }} />
+                      ) : (
+                        <p className="mt-8 text-neutral-400 dark:text-neutral-500">Nothing written here yet.</p>
+                      )}
+                    </article>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
