@@ -91,7 +91,8 @@ const FIRST_AT = 2; // seconds after load before it first appears
  * (the points in HAIR_TOP, on the drawing). Its sky is the area above the element marked
  * data-fairy-sky, a little wider than it. All of the motion runs in one requestAnimationFrame loop
  * that sets transforms directly, so React never re-renders while it flies. Decorative: hidden from
- * screen readers, ignores the pointer, and absent with reduced motion.
+ * screen readers and absent with reduced motion. The only thing that takes the pointer is the wisp
+ * itself: pressing it pops it (burst()), and it comes back 5 seconds later.
  */
 export default function SkyFairy() {
   const reduced = useReducedMotion();
@@ -190,6 +191,58 @@ export default function SkyFairy() {
       el.dataset.gone = on ? "" : "1";
     };
 
+    // Clicking it: it pops in a burst of sparks, stars and a shockwave ring, and comes back 5s later.
+    const burst = (at: Pt) => {
+      const add = (cls: string, style: Record<string, string>) => {
+        const b = document.createElement("span");
+        b.className = cls;
+        for (const [k, val] of Object.entries(style))
+          b.style.setProperty(k, val);
+        b.style.left = `${at.x}px`;
+        b.style.top = `${at.y}px`;
+        b.addEventListener("animationend", () => b.remove());
+        root.appendChild(b);
+      };
+      add("fairy-flash", {});
+      add("fairy-ring", {});
+      add("fairy-ring fairy-ring-late", {});
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2 + rand(-0.12, 0.12);
+        const d = rand(22, 85);
+        const size = rand(2, 5);
+        add("fairy-burst", {
+          "--dx": `${(Math.cos(a) * d).toFixed(1)}px`,
+          "--dy": `${(Math.sin(a) * d).toFixed(1)}px`,
+          "--t": `${rand(0.65, 1.35).toFixed(2)}s`,
+          width: `${size.toFixed(1)}px`,
+          height: `${size.toFixed(1)}px`,
+          "animation-delay": `${rand(0, 0.12).toFixed(2)}s`,
+        });
+      }
+      for (let i = 0; i < 7; i++) {
+        const a = rand(0, Math.PI * 2);
+        const d = rand(14, 46);
+        add("fairy-star", {
+          "--dx": `${(Math.cos(a) * d).toFixed(1)}px`,
+          "--dy": `${(Math.sin(a) * d).toFixed(1)}px`,
+          "--r": `${rand(-120, 120).toFixed(0)}deg`,
+          "--s": rand(0.7, 1.4).toFixed(2),
+          "animation-delay": `${rand(0.02, 0.25).toFixed(2)}s`,
+        });
+      }
+    };
+
+    const pop = (e: PointerEvent) => {
+      if (mode !== "fly" && mode !== "perch") return;
+      e.preventDefault();
+      burst({ x: p.x, y: p.y - FEET.y * 0.45 });
+      el.dataset.pop = "1";
+      el.dataset.perched = "";
+      show(false);
+      mode = "hidden";
+      until = performance.now() / 1000 + 5;
+    };
+
     const choose = (now: number) => {
       const r = Math.random();
       const spots = perches();
@@ -221,6 +274,7 @@ export default function SkyFairy() {
         target = somewhere(box);
         aimed = now;
         mode = "fly";
+        el.dataset.pop = "";
         show(true);
         for (let i = 0; i < 6; i++) spark({ x: p.x, y: p.y - FEET.y / 2 }, 8);
       } else if (mode === "vanish" && now >= until) {
@@ -296,10 +350,13 @@ export default function SkyFairy() {
       if (mode === "perch") mode = "fly"; // its perch may have moved: fly off rather than float
     };
     window.addEventListener("resize", onResize);
+    // on press rather than click: it can dart out from under the pointer before the click completes
+    el.addEventListener("pointerdown", pop);
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
+      el.removeEventListener("pointerdown", pop);
     };
   }, [reduced]);
 
@@ -313,9 +370,11 @@ export default function SkyFairy() {
     >
       <div
         ref={sprite}
-        className="fairy absolute left-0 top-0"
+        className="fairy pointer-events-auto absolute left-0 top-0 cursor-pointer"
         style={{ opacity: 0, transformOrigin: `${FEET.x}px ${FEET.y}px` }}
       >
+        {/* a bigger, invisible target than the wisp itself, which is small and never still */}
+        <span className="absolute -inset-3 rounded-full" />
         <WispFairy id={id} />
       </div>
     </div>
