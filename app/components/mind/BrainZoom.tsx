@@ -7,6 +7,10 @@ import type { MindNodeData } from "@/lib/mind";
 import InkBottle from "./InkBottle";
 import InkDrip from "./InkDrip";
 import TousleDrawing from "./TousleDrawing";
+import dynamic from "next/dynamic";
+
+// The editor (and the markdown/LaTeX renderer it previews with) loads only when the pencil is pressed.
+const NoteEditor = dynamic(() => import("./NoteEditor"), { ssr: false });
 
 const SRC = "/media/boy-outline.png";
 // The emptiest point inside the hair, measured from the drawing: centre (x, y) and the radius
@@ -128,6 +132,9 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   // the dive into the head already is one. (This is done on the view rather than with
   // AnimatePresence initial={false}, which would also stop the pills' drift inside it.)
   const navigated = useRef(false);
+  const [editing, setEditing] = useState(false);
+  // Notes saved this visit, by path: shown right away, before the redeploy catches up.
+  const [saved, setSaved] = useState<Record<string, { src: string; html: string | null }>>({});
 
   // The nodes along the path. trail[trail.length - 1] is the current one (none at the top layer).
   const trail: MindNodeData[] = [];
@@ -138,7 +145,8 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
     trail.push(n);
     level = n.children;
   }
-  const node = trail[trail.length - 1] ?? null;
+  const found = trail[trail.length - 1] ?? null;
+  const node = found && saved[found.path] ? { ...found, ...saved[found.path] } : found;
   const pills = node ? node.children : mind; // null when the current node is a leaf
 
   const measure = useCallback((): Geo | null => {
@@ -230,9 +238,15 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
     if (phase === "closed") btnRef.current?.blur();
   }, [phase]);
 
+  // Leaving a note (or the brain dump) ends editing it.
+  const here = path.join("/");
+  useEffect(() => setEditing(false), [here, phase]);
+
   useEffect(() => {
     if (phase !== "open") return;
     const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("textarea, input")) return; // Esc while typing in the note editor stays there
       if (e.key === "Escape") up();
     };
     window.addEventListener("keydown", onKey);
@@ -404,18 +418,44 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
 
                 {node && !pills && (
                   <div className="h-full overflow-y-auto px-6 pb-24 pt-24">
-                    <article className="mx-auto max-w-2xl text-[17px] leading-relaxed">
+                    <article
+                      className={`mx-auto text-[17px] leading-relaxed ${editing ? "max-w-6xl" : "max-w-2xl"}`}
+                    >
                       <p className="text-[15px] text-neutral-400 dark:text-neutral-500">
                         {trail
                           .slice(0, -1)
                           .map((n) => n.label)
                           .join(" / ")}
                       </p>
-                      <h2 className="mt-1 text-3xl font-semibold tracking-tight">{node.label}</h2>
+                      <div className="mt-1 flex items-center gap-3">
+                        <h2 className="text-3xl font-semibold tracking-tight">{node.label}</h2>
+                        {!editing && (
+                          <button
+                            type="button"
+                            onClick={() => setEditing(true)}
+                            aria-label="Edit this note"
+                            title="Edit"
+                            className="rounded-full p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-black dark:text-neutral-500 dark:hover:bg-neutral-900 dark:hover:text-white"
+                          >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />
+                              <path d="M14.5 5.5l3 3" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
                       {node.date && (
                         <p className="mt-2 text-[15px] text-neutral-400 dark:text-neutral-500">{node.date}</p>
                       )}
-                      {node.html ? (
+                      {editing ? (
+                        <NoteEditor
+                          key={node.path}
+                          path={node.path}
+                          initial={node.src}
+                          onSaved={(src, html) => setSaved((m) => ({ ...m, [node.path]: { src, html } }))}
+                          onClose={() => setEditing(false)}
+                        />
+                      ) : node.html ? (
                         <div className="mind-note mt-8" dangerouslySetInnerHTML={{ __html: node.html }} />
                       ) : (
                         <p className="mt-8 text-neutral-400 dark:text-neutral-500">Nothing written here yet.</p>
