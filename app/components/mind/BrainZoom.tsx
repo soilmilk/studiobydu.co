@@ -381,6 +381,9 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
                         </Pill>
                       ))}
                     </div>
+                    {!node && (
+                      <p className="mt-12 text-[15px] text-neutral-400 dark:text-neutral-500">feel free to explore</p>
+                    )}
                   </div>
                 )}
 
