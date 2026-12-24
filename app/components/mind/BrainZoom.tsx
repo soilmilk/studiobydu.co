@@ -371,6 +371,9 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
                           .join(" / ")}
                       </p>
                       <h2 className="mt-1 text-3xl font-semibold tracking-tight">{node.label}</h2>
+                      {node.date && (
+                        <p className="mt-2 text-[15px] text-neutral-400 dark:text-neutral-500">{node.date}</p>
+                      )}
                       {node.html ? (
                         <div className="mind-note mt-8" dangerouslySetInnerHTML={{ __html: node.html }} />
                       ) : (

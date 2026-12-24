@@ -15,7 +15,8 @@
  * The tech topics come from the Frontier AI study plan (Dec 2026 - Fall 2027).
  */
 
-export type MindNode = { id: string; label: string; children?: MindNode[] };
+/** date: optional, shown under a leaf's title, written as you want it to appear (e.g. "12/5/25"). */
+export type MindNode = { id: string; label: string; date?: string; children?: MindNode[] };
 
 const TECH: MindNode[] = [
   {
@@ -142,9 +143,14 @@ export const TOPICS: MindNode[] = [
     id: "thoughts",
     label: "thoughts",
     children: [
-      { id: "writing", label: "writing" },
-      { id: "an-ode-to-my-mother", label: "an ode to my mother" },
-      { id: "9th-grade-troubles", label: "9th grade troubles" },
+      {
+        id: "writing",
+        label: "writing",
+        children: [
+          { id: "an-ode-to-my-mother", label: "an ode to my mother", date: "12/5/25" },
+          { id: "9th-grade-troubles", label: "9th grade troubles", date: "10/29/22" },
+        ],
+      },
       { id: "musings", label: "musings" },
       { id: "scratchpad", label: "scratchpad" },
     ],

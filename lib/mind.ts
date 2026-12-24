@@ -5,7 +5,13 @@ import markedKatex from "marked-katex-extension";
 import { TOPICS, type MindNode } from "../app/content/mind/topics";
 
 /** A branch has children (and no notes); a leaf has children: null and its notes as HTML (null if none yet). */
-export type MindNodeData = { id: string; label: string; html: string | null; children: MindNodeData[] | null };
+export type MindNodeData = {
+  id: string;
+  label: string;
+  date: string | null;
+  html: string | null;
+  children: MindNodeData[] | null;
+};
 
 const NOTES_DIR = path.join(process.cwd(), "app/content/mind/notes");
 
@@ -36,12 +42,12 @@ function endListsOnPlainLines(src: string) {
 
 function load(node: MindNode, dir: string[]): MindNodeData {
   if (node.children?.length) {
-    return { id: node.id, label: node.label, html: null, children: node.children.map((c) => load(c, [...dir, node.id])) };
+    return { id: node.id, label: node.label, date: node.date ?? null, html: null, children: node.children.map((c) => load(c, [...dir, node.id])) };
   }
   const file = path.join(NOTES_DIR, ...dir, `${node.id}.md`);
   const src = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : "";
   const html = src ? (md.parse(endListsOnPlainLines(src), { async: false }) as string) : null;
-  return { id: node.id, label: node.label, html, children: null };
+  return { id: node.id, label: node.label, date: node.date ?? null, html, children: null };
 }
 
 /** The brain-dump tree, with each leaf's notes rendered to HTML. */
