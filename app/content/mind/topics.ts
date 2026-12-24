@@ -6,7 +6,7 @@
  * without is a leaf, and clicking a leaf opens its notes.
  *
  * A leaf's notes live at   app/content/mind/notes/<id>/<id>/.../<leaf id>.md
- * following its path, e.g. tech/rl/hyperparameters.md or thoughts/writing.md.
+ * following its path, e.g. tech/rl/hyperparameters.md or thoughts/scratchpad.md.
  * Markdown with LaTeX: $inline$ and $$display$$. A leaf without a file shows
  * "Nothing written here yet." Leaves that have notes get a dot on their pill.
  *
@@ -143,14 +143,8 @@ export const TOPICS: MindNode[] = [
     id: "thoughts",
     label: "thoughts",
     children: [
-      {
-        id: "writing",
-        label: "writing",
-        children: [
-          { id: "an-ode-to-my-mother", label: "an ode to my mother", date: "12/5/25" },
-          { id: "9th-grade-troubles", label: "9th grade troubles", date: "10/29/22" },
-        ],
-      },
+      { id: "an-ode-to-my-mother", label: "an ode to my mother", date: "12/5/25" },
+      { id: "9th-grade-troubles", label: "9th grade troubles", date: "10/29/22" },
       { id: "musings", label: "musings" },
       { id: "scratchpad", label: "scratchpad" },
     ],

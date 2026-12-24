@@ -1,7 +1,7 @@
 # Brain dump notes
 
 One Markdown file per leaf (a pill with no children), at its path of ids from `../topics.ts`.
-For example, notes for Tech → RL → PPO go in `tech/rl/ppo.md`, and Thoughts → Writing in `thoughts/writing.md`.
+For example, notes for Tech → RL → PPO go in `tech/rl/ppo.md`, and Thoughts → Scratchpad in `thoughts/scratchpad.md`.
 
 Write normal Markdown. Math uses LaTeX: `$...$` inline and `$$...$$` on its own lines for display.
 
