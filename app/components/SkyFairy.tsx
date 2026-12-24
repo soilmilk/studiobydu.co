@@ -93,7 +93,7 @@ const FIRST_AT = 2; // seconds after load before it first appears
  * data-fairy-sky, a little wider than it. All of the motion runs in one requestAnimationFrame loop
  * that sets transforms directly, so React never re-renders while it flies. Decorative: hidden from
  * screen readers and absent with reduced motion. The only thing that takes the pointer is the wisp
- * itself: pressing it pops it (burst()), and it comes back 10 seconds later.
+ * itself: pressing it pops it (burst()), and it comes back 6.5 seconds later.
  */
 export default function SkyFairy() {
   const reduced = useReducedMotion();
@@ -192,7 +192,7 @@ export default function SkyFairy() {
       el.dataset.gone = on ? "" : "1";
     };
 
-    // Clicking it: it pops in a burst of sparks, stars and a shockwave ring, and comes back 10s later.
+    // Clicking it: it pops in a burst of sparks, stars and a shockwave ring, and comes back 6.5s later.
     const burst = (at: Pt) => {
       const add = (cls: string, style: Record<string, string>) => {
         const b = document.createElement("span");
@@ -252,7 +252,7 @@ export default function SkyFairy() {
       el.dataset.perched = "";
       show(false);
       mode = "hidden";
-      until = performance.now() / 1000 + 10;
+      until = performance.now() / 1000 + 6.5;
     };
 
     const choose = (now: number) => {
