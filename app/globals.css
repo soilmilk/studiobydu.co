@@ -442,3 +442,9 @@ html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
   25%  { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.5), calc(-50% + var(--dy) * 0.5)) scale(var(--s)) rotate(calc(var(--r) * 0.5)); }
   100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0) rotate(var(--r)); }
 }
+
+/* "feel free to explore" under the brain dump's topics: it bobs gently, then fades away after 5s. */
+.explore-hint { animation: explore-bob 3.2s ease-in-out infinite, explore-fade 1.4s ease 5s forwards; }
+@keyframes explore-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes explore-fade { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .explore-hint { animation: explore-fade 1.4s ease 5s forwards; } }

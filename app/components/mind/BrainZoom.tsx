@@ -82,6 +82,7 @@ function Pill({
   children: React.ReactNode;
 }) {
   const j = jitter(i);
+  const floating = !reduced;
   return (
     <div style={{ transform: `translate(${j.x}px, ${j.y}px)` }}>
       <motion.button
@@ -92,8 +93,8 @@ function Pill({
         }}
         // Each pill drifts on its own slow loop: x and y run at different periods so the path never
         // repeats in step with its neighbours, which reads as floating rather than bouncing.
-        animate={reduced ? undefined : drift(i)}
-        transition={reduced ? undefined : driftTiming(i)}
+        animate={floating ? drift(i) : undefined}
+        transition={floating ? driftTiming(i) : undefined}
         className={`inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white text-black transition-colors hover:border-black hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-neutral-700 dark:bg-black dark:text-white dark:hover:border-white dark:hover:bg-neutral-950 ${
           big ? "px-6 py-3 text-[20px]" : "px-5 py-2 text-[16px]"
         }`}
@@ -118,6 +119,10 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   const phaseRef = useRef<Phase>("closed");
   phaseRef.current = phase;
   const origins = useRef<Record<string, Origin>>({}); // where each pill sat, to zoom back out to it
+  // false until the visitor moves between levels: the first view appears without its zoom-in, since
+  // the dive into the head already is one. (This is done on the view rather than with
+  // AnimatePresence initial={false}, which would also stop the pills' drift inside it.)
+  const navigated = useRef(false);
 
   // The nodes along the path. trail[trail.length - 1] is the current one (none at the top layer).
   const trail: MindNodeData[] = [];
@@ -157,6 +162,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   const open = () => {
     if (phase !== "closed") return;
     reset();
+    navigated.current = false;
     history.pushState({ brain: true }, "", "#brain");
     pushed.current = true;
     if (reduced) return setPhase("open");
@@ -166,6 +172,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
 
   const beginClose = useCallback(() => {
     setPath([]);
+    navigated.current = false;
     if (location.hash === "#brain") history.replaceState(null, "", location.pathname + location.search);
     if (reduced) {
       setPhase("closed");
@@ -182,6 +189,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
 
   const up = useCallback(() => {
     if (!path.length) return close();
+    navigated.current = true;
     setCustom({ dir: "out", o: origins.current[path.join("/")] ?? CENTER });
     setPath(path.slice(0, -1));
   }, [close, path]);
@@ -230,6 +238,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
    *  pill that led down from there. */
   const jump = (depth: number) => {
     if (depth >= path.length) return;
+    navigated.current = true;
     setCustom({ dir: "out", o: origins.current[path.slice(0, depth + 1).join("/")] ?? CENTER });
     setPath(path.slice(0, depth));
   };
@@ -237,6 +246,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   const pick = (id: string, o: Origin) => {
     const next = [...path, id];
     origins.current[next.join("/")] = o;
+    navigated.current = true;
     setCustom({ dir: "in", o });
     setPath(next);
   };
@@ -345,12 +355,12 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
               </span>
             </div>
 
-            <AnimatePresence mode="wait" custom={custom} initial={false}>
+            <AnimatePresence mode="wait" custom={custom}>
               <motion.div
                 key={key}
                 custom={custom}
                 variants={reduced ? still : views}
-                initial="initial"
+                initial={navigated.current ? "initial" : false}
                 animate="animate"
                 exit="exit"
                 className="absolute inset-0"
@@ -382,7 +392,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
                       ))}
                     </div>
                     {!node && (
-                      <p className="mt-12 text-[15px] text-neutral-400 dark:text-neutral-500">feel free to explore</p>
+                      <p className="explore-hint mt-24 text-[15px] text-neutral-400 dark:text-neutral-500">feel free to explore</p>
                     )}
                   </div>
                 )}
