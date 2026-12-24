@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MindNodeData } from "@/lib/mind";
 import InkBottle from "./InkBottle";
 import InkDrip from "./InkDrip";
+import TousleDrawing from "./TousleDrawing";
 
 const SRC = "/media/boy-outline.png";
 // The emptiest point inside the hair, measured from the drawing: centre (x, y) and the radius
@@ -111,7 +111,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   const [geo, setGeo] = useState<Geo | null>(null);
   const [path, setPath] = useState<string[]>([]); // ids from the top layer down to the current node
   const [custom, setCustom] = useState<Custom>({ dir: "in", o: CENTER });
-  const imgRef = useRef<HTMLImageElement>(null);
+  const imgRef = useRef<SVGSVGElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const pushed = useRef(false);
@@ -246,18 +246,14 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
 
   return (
     <>
-      {/* The drawing itself isn't interactive. A barely visible point inside the head is:
-          it grows a little on hover, and clicking it dives in. The hit area is larger than the dot. */}
+      {/* Hovering over the hair tousles it (TousleDrawing). A barely visible point inside the head
+          grows a little on hover, and clicking it dives in. The hit area is larger than the dot. */}
       <div className="relative shrink-0" style={{ visibility: phase === "closed" ? "visible" : "hidden" }}>
-        <Image
+        <TousleDrawing
           ref={imgRef}
           src={SRC}
           alt="Line drawing of a boy asleep at a desk"
-          width={1254}
-          height={1254}
-          priority
-          unoptimized
-          className={`h-auto w-32 sm:w-40 ${INK}`}
+          className={`block h-auto w-32 sm:w-40 ${INK}`}
         />
         <button
           ref={btnRef}
