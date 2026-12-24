@@ -377,7 +377,7 @@ html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
    shrinks a little when it vanishes. Sparkles drift down and fade where it has been. */
 .fairy { transition: opacity 0.5s ease, scale 0.5s ease; }
 .fairy[data-gone="1"] { scale: 0.4; }
-.fairy-wing { transform-box: view-box; transform-origin: 19px 19.5px; animation: fairy-flutter 0.14s ease-in-out infinite alternate; }
+.fairy-wing { transform-box: view-box; animation: fairy-flutter 0.14s ease-in-out infinite alternate; }
 .fairy[data-perched="1"] .fairy-wing { animation: fairy-rest 2.6s ease-in-out infinite; }
 
 @keyframes fairy-flutter {
@@ -396,6 +396,7 @@ html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
   background: rgb(96 165 250); box-shadow: 0 0 4px rgb(96 165 250 / 0.8);
   animation: fairy-spark 0.9s ease-out forwards;
 }
+.fairy-spark-wisp { background: rgb(165 243 252); box-shadow: 0 0 5px rgb(56 189 248 / 0.9); }
 @keyframes fairy-spark {
   from { opacity: 0.9; transform: translateY(0) scale(1); }
   to   { opacity: 0; transform: translateY(7px) scale(0.2); }

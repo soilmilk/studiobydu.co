@@ -1,12 +1,13 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
-// A doodled fairy, seen from the front: a loopy head with a curl of hair, a wobbly little body and
-// two pairs of see-through wings. Drawn for this page. The wings flutter by squashing towards the
-// body about the shoulder (the .fairy-wing keyframes in app/globals.css); the left pair is the right
-// pair mirrored, so the same origin is its own shoulder.
+// Two fairies, both drawn for this page. Each is seen from the front with two pairs of wings that
+// flutter by squashing towards the body about the shoulder (the .fairy-wing keyframes in
+// app/globals.css); the left pair is the right pair mirrored, so the same origin is its own shoulder.
+
+// The doodle: a loopy head with a curl of hair, a wobbly little body and see-through wings.
 const HEAD =
   "M20.4,10.2 C22.4,10 23.6,11.8 23.3,13.6 C23,15.4 21.2,16.5 19.5,16.1 C17.7,15.7 16.7,13.9 17.1,12.3 " +
   "C17.5,10.7 18.8,9.9 20.6,10.3 M20.2,10 C19.4,8.2 20.4,6.6 22,7.2 C23,7.6 22.8,8.8 21.9,8.8";
@@ -16,10 +17,6 @@ const BODY =
 const WINGS =
   "M18.8,18.6 C15.6,13.6 9.6,9.8 6.4,12.4 C3.6,14.8 6.6,19.6 12.6,19.8 C15,19.9 17.2,19.5 18.8,19.2 " +
   "M18.8,20.2 C15.4,21.4 11,23.8 10.8,26.8 C10.6,29.4 14,28.8 16,26.4 C17.4,24.6 18.4,22.4 18.8,20.6";
-
-const W = 30; // on-screen width in px; the drawing is 40 units wide (viewBox 0 4 40 30)
-const UNIT = W / 40;
-const FEET = { x: 20 * UNIT, y: (31 - 4) * UNIT }; // the point that rests on a perch
 
 // Where on the boy's hair it can land, as fractions of the drawing: points along the top of the hair.
 const HAIR_TOP: [number, number][] = [
@@ -36,22 +33,22 @@ type Box = { x0: number; x1: number; y0: number; y1: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-function Fairy() {
+function DoodleFairy({ id }: { id: string }) {
   return (
     <svg
       viewBox="0 4 40 30"
-      width={W}
-      height={(W * 30) / 40}
+      width={30}
+      height={22.5}
       className="overflow-visible"
       aria-hidden
     >
       <defs>
-        <radialGradient id="fairy-glow">
+        <radialGradient id={`${id}-glow`}>
           <stop offset="0" stopColor="rgb(96 165 250)" stopOpacity="0.45" />
           <stop offset="1" stopColor="rgb(96 165 250)" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle cx="20" cy="18" r="13" fill="url(#fairy-glow)" />
+      <circle cx="20" cy="18" r="13" fill={`url(#${id}-glow)`} />
       <g
         fill="none"
         stroke="currentColor"
@@ -63,6 +60,7 @@ function Fairy() {
         <path
           d={WINGS}
           className="fairy-wing"
+          style={{ transformOrigin: "19px 19.5px" }}
           fill="currentColor"
           fillOpacity={0.07}
         />
@@ -70,6 +68,7 @@ function Fairy() {
           <path
             d={WINGS}
             className="fairy-wing"
+            style={{ transformOrigin: "19px 19.5px" }}
             fill="currentColor"
             fillOpacity={0.07}
           />
@@ -81,8 +80,93 @@ function Fairy() {
   );
 }
 
+// The wisp: a small glowing body with a bright core, pale wings and a halo, flying quick and twitchy.
+const WISP_WINGS = [
+  "M19,19.5 C15.5,13 9.5,9.4 7.4,12 C5.4,14.6 9.6,19.4 19,20.6",
+  "M19,21.4 C15.2,23 12,26.4 13,28.4 C14,30.2 17.4,27 19.2,22.6",
+];
+
+function WispFairy({ id }: { id: string }) {
+  const wings = (
+    <g className="fairy-wing" style={{ transformOrigin: "20px 20px" }}>
+      {WISP_WINGS.map((d, i) => (
+        <path
+          key={i}
+          d={d}
+          className="fill-sky-200 stroke-sky-300 dark:fill-sky-100 dark:stroke-sky-200"
+          fillOpacity={i ? 0.6 : 0.75}
+          strokeWidth={0.6}
+        />
+      ))}
+    </g>
+  );
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      width={26}
+      height={26}
+      className="overflow-visible"
+      aria-hidden
+    >
+      <defs>
+        <radialGradient id={`${id}-halo`}>
+          <stop
+            offset="0"
+            className="[stop-color:#38bdf8] dark:[stop-color:#7dd3fc]"
+            stopOpacity="0.5"
+          />
+          <stop offset="1" stopColor="#38bdf8" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${id}-core`} cx="0.42" cy="0.38" r="0.7">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.45" stopColor="#a5f3fc" />
+          <stop
+            offset="1"
+            className="[stop-color:#0ea5e9] dark:[stop-color:#38bdf8]"
+          />
+        </radialGradient>
+      </defs>
+      <circle cx="20" cy="21" r="17" fill={`url(#${id}-halo)`} />
+      {wings}
+      <g transform="matrix(-1 0 0 1 40 0)">{wings}</g>
+      <ellipse cx="20" cy="21.5" rx="3.6" ry="5" fill={`url(#${id}-core)`} />
+      <circle cx="20" cy="15" r="2.4" fill={`url(#${id}-core)`} />
+    </svg>
+  );
+}
+
+type Kind = "doodle" | "wisp";
+const KINDS: Record<
+  Kind,
+  {
+    Sprite: (p: { id: string }) => React.ReactElement;
+    feet: Pt; // the point, in px from the sprite's top left, that rests on a perch
+    speed: number; // top cruising speed, px/s
+    darts: [number, number]; // seconds between sudden darts
+    spark: string;
+    firstAt: number; // seconds after load before it first appears
+  }
+> = {
+  doodle: {
+    Sprite: DoodleFairy,
+    feet: { x: 15, y: 20.25 },
+    speed: 95,
+    darts: [0.25, 0.9],
+    spark: "fairy-spark",
+    firstAt: 2,
+  },
+  wisp: {
+    Sprite: WispFairy,
+    feet: { x: 13, y: 17.6 },
+    speed: 130,
+    darts: [0.12, 0.5],
+    spark: "fairy-spark fairy-spark-wisp",
+    firstAt: 4.5,
+  },
+};
+
 /**
- * A fairy that lives in the space above the header. It wanders there erratically, drifting and
+ * A fairy that lives in the space above the header (kind "doodle" or "wisp"; the page has one of each). It wanders there erratically, drifting and
  * darting with a faint trail of sparkles; now and then it lands on the top of the name or on the
  * boy's hair, rests a few seconds and takes off again; and sometimes it vanishes in a puff of
  * sparkles and turns up somewhere else.
@@ -93,10 +177,13 @@ function Fairy() {
  * that sets transforms directly, so React never re-renders while it flies. Decorative: hidden from
  * screen readers, ignores the pointer, and absent with reduced motion.
  */
-export default function SkyFairy() {
+export default function SkyFairy({ kind = "doodle" }: { kind?: Kind }) {
   const reduced = useReducedMotion();
   const layer = useRef<HTMLDivElement>(null);
   const sprite = useRef<HTMLDivElement>(null);
+  const id = useId().replace(/:/g, "");
+  const cfg = KINDS[kind];
+  const FEET = cfg.feet;
 
   useEffect(() => {
     if (reduced) return;
@@ -166,7 +253,7 @@ export default function SkyFairy() {
     let target: Pt & { perch?: boolean } = somewhere(box);
     let aimed = 0; // when the current target was picked; a target not reached in 8s is given up
     let mode: Mode = "hidden";
-    let until = performance.now() / 1000 + 2; // first appearance a moment after load
+    let until = performance.now() / 1000 + cfg.firstAt; // first appearance a moment after load
     let nextDart = 0;
     let nextSpark = 0;
     let tilt = 0;
@@ -177,7 +264,7 @@ export default function SkyFairy() {
     const spark = (at: Pt, spread = 0) => {
       if (root.childElementCount > 40) return;
       const s = document.createElement("span");
-      s.className = "fairy-spark";
+      s.className = cfg.spark;
       s.style.left = `${at.x + rand(-spread, spread)}px`;
       s.style.top = `${at.y + rand(-spread, spread)}px`;
       s.addEventListener("animationend", () => s.remove());
@@ -236,7 +323,7 @@ export default function SkyFairy() {
         const dy = target.y - p.y;
         const dist = Math.hypot(dx, dy);
         // steer for the target, slowing on approach...
-        const speed = Math.min(95, dist * (target.perch ? 2.6 : 1.8));
+        const speed = Math.min(cfg.speed, dist * (target.perch ? 2.6 : 1.8));
         const want =
           dist > 0.01
             ? { x: (dx / dist) * speed, y: (dy / dist) * speed }
@@ -251,7 +338,7 @@ export default function SkyFairy() {
             const a = rand(0, Math.PI * 2);
             const f = rand(35, 90);
             v = { x: v.x + Math.cos(a) * f, y: v.y + Math.sin(a) * f * 0.7 };
-            nextDart = now + rand(0.25, 0.9);
+            nextDart = now + rand(cfg.darts[0], cfg.darts[1]);
           }
         }
         p = { x: p.x + v.x * dt, y: p.y + v.y * dt };
@@ -300,7 +387,7 @@ export default function SkyFairy() {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
     };
-  }, [reduced]);
+  }, [reduced, cfg, FEET]);
 
   if (reduced) return null;
 
@@ -315,7 +402,7 @@ export default function SkyFairy() {
         className="fairy absolute left-0 top-0"
         style={{ opacity: 0, transformOrigin: `${FEET.x}px ${FEET.y}px` }}
       >
-        <Fairy />
+        <cfg.Sprite id={id} />
       </div>
     </div>
   );
