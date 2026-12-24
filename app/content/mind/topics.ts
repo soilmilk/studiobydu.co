@@ -172,6 +172,9 @@ export const TOPICS: MindNode[] = [
   {
     id: "health",
     label: "health",
-    children: [{ id: "weights", label: "weights" }],
+    children: [
+      { id: "weights", label: "weights" },
+      { id: "old-prs", label: "old prs" },
+    ],
   },
 ];
