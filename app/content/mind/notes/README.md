@@ -15,3 +15,5 @@ $$
 ```
 
 A leaf with a file gets a blue dot on its pill. Files are read at build time, so commit and push to publish.
+
+For an italic, gray closing line (like a postscript), wrap it in `<p class="aside">...</p>`.

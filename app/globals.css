@@ -316,3 +316,6 @@
 .dark .mind-note pre { background: rgb(23 23 23); }
 .mind-note pre code { background: none; padding: 0; }
 .mind-note .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25em 0; }
+/* <p class="aside"> in a note: an italic, gray closing line */
+.mind-note .aside { font-style: italic; color: rgb(115 115 115); margin-top: 2em; }
+.dark .mind-note .aside { color: rgb(163 163 163); }

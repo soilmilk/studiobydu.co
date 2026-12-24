@@ -143,6 +143,8 @@ export const TOPICS: MindNode[] = [
     label: "thoughts",
     children: [
       { id: "writing", label: "writing" },
+      { id: "an-ode-to-my-mother", label: "an ode to my mother" },
+      { id: "9th-grade-troubles", label: "9th grade troubles" },
       { id: "musings", label: "musings" },
       { id: "scratchpad", label: "scratchpad" },
     ],
