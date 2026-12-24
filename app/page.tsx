@@ -2,6 +2,7 @@ import "katex/dist/katex.min.css";
 import BrainZoom from "./components/mind/BrainZoom";
 import { loadMind } from "@/lib/mind";
 import LocalTime from "./components/LocalTime";
+import SkyEagle from "./components/SkyEagle";
 
 const link = "text-blue-600 hover:underline dark:text-blue-400";
 
@@ -21,7 +22,8 @@ function A({ href, children }: { href: string; children: React.ReactNode }) {
 export default function HomePage() {
   const mind = loadMind();
   return (
-    <div className="font-sans">
+    <div className="relative font-sans">
+      <SkyEagle />
       <div className="mx-auto max-w-2xl px-6 py-20 text-[17px] leading-relaxed">
         <div className="flex items-center justify-between gap-6">
           <div>
