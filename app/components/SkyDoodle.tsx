@@ -3,17 +3,17 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-// A doodle of a flying creature, facing right: a soft body, a curl of a tail and two simple wings,
-// with no eye or beak, so it could be a bird, a bat or something else. The wings are separate
-// so they can beat: seen from the side, a wingbeat is the wing squashing edge-on and swinging below
-// the body, which is what the .doodle-wing keyframes in app/globals.css do (a scaleY about the
-// shoulder). Body and wings are filled with the page colour, so the far wing hides behind the body.
+// A doodle of a flying creature, seen from the front the way birds are scribbled in a sky: two wavy
+// wings with a curl at each tip and a scalloped trailing edge, and a little squiggle of a body. No
+// eye or beak, so it could be anything that flies. Each wing beats by rotating about its shoulder
+// (the .doodle-wing keyframes in app/globals.css); the left one is the right one mirrored.
 const BODY =
-  "M44,53 C50,46.4 70,43.4 86,44 C95,44.6 101,47.4 101,51 C101,54.6 95,57.4 86,58 C70,59 52,58.4 44,53 " +
-  "C38,53.6 33.4,52.4 30.4,49.4 C28.8,47.8 29.8,45.6 31.8,46.6";
+  "M60,24 C63,24.6 64,28.2 62.6,32 C61.6,35 61,38 62.4,41.2 C59.8,39.8 58.2,36.2 58.4,32.4 " +
+  "C58.6,28.2 57.6,24.6 60,24 C59,21.6 60.6,19.8 62.2,21.4";
 const WING =
-  "M73,48 C71.6,35 64,21 49,9.5 C47.4,17 48.6,23 52.4,27.6 C48.6,29.8 48.4,34.2 52,37.2 " +
-  "C49.6,40.4 51.4,44.6 56,46.2 C57.8,49.6 61.6,51.4 66,51";
+  "M63,28.6 C70,20.4 78,17.4 86,20.2 C94,23 102,16.2 110,14.2 C113.6,13.2 115.2,16 112.8,17.6 " +
+  "C110.8,19 108.6,16.8 110.4,15.6 M112.6,17.8 C108.6,22 103.4,22.8 99.2,22.2 C97.2,25.8 93.2,26.6 89.8,25.2 " +
+  "C87.6,28.8 83.2,29.6 79.8,27.8 C77,31.2 71.6,31.8 63.2,31.2";
 
 const SPEED = 55; // px per second across the screen: slow, so it glides rather than darts
 const WIDTH = 80; // the doodle's largest on-screen width, for working out where off-screen is
@@ -21,21 +21,19 @@ const WIDTH = 80; // the doodle's largest on-screen width, for working out where
 function Doodle() {
   return (
     <svg
-      viewBox="24 0 80 86"
+      viewBox="0 -14 120 92"
       className="doodle h-auto w-16 overflow-visible text-neutral-800 sm:w-20 dark:text-neutral-200"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={1.3}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <g className="doodle-wing doodle-wing-far">
-        <path d={WING} className="fill-white dark:fill-black" />
+      <path d={WING} className="doodle-wing" />
+      <g transform="matrix(-1 0 0 1 120 0)">
+        <path d={WING} className="doodle-wing" />
       </g>
-      <path d={BODY} className="fill-white dark:fill-black" />
-      <g className="doodle-wing doodle-wing-near">
-        <path d={WING} className="fill-white dark:fill-black" />
-      </g>
+      <path d={BODY} />
     </svg>
   );
 }

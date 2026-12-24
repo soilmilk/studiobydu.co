@@ -372,25 +372,17 @@ html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
 }
 
 /* ---------- The flying doodle over the header (app/components/SkyDoodle.tsx) ---------- */
-/* One 4.2s cycle: three wingbeats, then a glide with the wings half raised. A beat is the wing
-   scaling through edge-on (0) to below the body (negative) about its shoulder. The body lifts a
-   little on each downstroke. */
-.doodle-wing { transform-box: view-box; }
-.doodle-wing-near { transform-origin: 73px 48px; animation: doodle-near 4.2s ease-in-out infinite; }
-.doodle-wing-far { transform-origin: 79px 46.5px; animation: doodle-far 4.2s ease-in-out infinite; }
+/* One 4.2s cycle: three wingbeats, then a glide with the wings slightly raised. Each wing rotates
+   about its shoulder (63, 29.6 in the drawing's units; the left wing is a mirrored copy, so the same
+   origin is its own shoulder). The body lifts a little on each downstroke. */
+.doodle-wing { transform-box: view-box; transform-origin: 63px 29.6px; animation: doodle-flap 4.2s ease-in-out infinite; }
 .doodle { animation: doodle-lift 4.2s ease-in-out infinite; }
 
-@keyframes doodle-near {
-  0%, 60%, 100% { transform: scaleY(0.35); }
-  8%, 28%, 48% { transform: scaleY(1); }
-  18%, 38%     { transform: scaleY(-0.8); }
-  80%          { transform: scaleY(0.42); }
-}
-@keyframes doodle-far {
-  0%, 60%, 100% { transform: scale(0.86, 0.32); }
-  8%, 28%, 48% { transform: scale(0.86, 0.9); }
-  18%, 38%     { transform: scale(0.86, -0.7); }
-  80%          { transform: scale(0.86, 0.38); }
+@keyframes doodle-flap {
+  0%, 60%, 100% { transform: rotate(-6deg); }
+  8%, 28%, 48% { transform: rotate(-28deg); }
+  18%, 38%     { transform: rotate(36deg) scaleX(0.92); }
+  80%          { transform: rotate(-2deg); }
 }
 @keyframes doodle-lift {
   0%, 60%, 100% { transform: translateY(0); }
