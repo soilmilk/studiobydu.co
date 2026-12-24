@@ -248,7 +248,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
     <>
       {/* Hovering over the hair tousles it (TousleDrawing). A barely visible point inside the head
           grows a little on hover, and clicking it dives in. The hit area is larger than the dot. */}
-      <div className="relative shrink-0" style={{ visibility: phase === "closed" ? "visible" : "hidden" }}>
+      <div data-perch="hair" className="relative shrink-0" style={{ visibility: phase === "closed" ? "visible" : "hidden" }}>
         <TousleDrawing
           ref={imgRef}
           src={SRC}

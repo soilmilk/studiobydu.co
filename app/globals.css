@@ -371,21 +371,32 @@ html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
   .ink-drop { transform: scale(0.8); }
 }
 
-/* ---------- The flying doodle over the header (app/components/SkyDoodle.tsx) ---------- */
-/* One 4.2s cycle: three wingbeats, then a glide with the wings slightly raised. Each wing rotates
-   about its shoulder (63, 29.6 in the drawing's units; the left wing is a mirrored copy, so the same
-   origin is its own shoulder). The body lifts a little on each downstroke. */
-.doodle-wing { transform-box: view-box; transform-origin: 63px 29.6px; animation: doodle-flap 4.2s ease-in-out infinite; }
-.doodle { animation: doodle-lift 4.2s ease-in-out infinite; }
+/* ---------- The fairy above the header (app/components/SkyFairy.tsx) ---------- */
+/* Wings flutter fast in flight and slowly, with the odd flick, while it rests on a perch. Each wing
+   squashes towards the body about its shoulder (19, 19.5 in the drawing's units). It fades out and
+   shrinks a little when it vanishes. Sparkles drift down and fade where it has been. */
+.fairy { transition: opacity 0.5s ease, scale 0.5s ease; }
+.fairy[data-gone="1"] { scale: 0.4; }
+.fairy-wing { transform-box: view-box; transform-origin: 19px 19.5px; animation: fairy-flutter 0.14s ease-in-out infinite alternate; }
+.fairy[data-perched="1"] .fairy-wing { animation: fairy-rest 2.6s ease-in-out infinite; }
 
-@keyframes doodle-flap {
-  0%, 60%, 100% { transform: rotate(-6deg); }
-  8%, 28%, 48% { transform: rotate(-28deg); }
-  18%, 38%     { transform: rotate(36deg) scaleX(0.92); }
-  80%          { transform: rotate(-2deg); }
+@keyframes fairy-flutter {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0.3); }
 }
-@keyframes doodle-lift {
-  0%, 60%, 100% { transform: translateY(0); }
-  18%, 38%     { transform: translateY(-2px); }
-  8%, 28%, 48% { transform: translateY(1px); }
+@keyframes fairy-rest {
+  0%, 100% { transform: scaleX(0.55); }
+  45%      { transform: scaleX(0.75); }
+  50%      { transform: scaleX(0.3); }
+  55%      { transform: scaleX(0.75); }
+}
+
+.fairy-spark {
+  position: absolute; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 9999px;
+  background: rgb(96 165 250); box-shadow: 0 0 4px rgb(96 165 250 / 0.8);
+  animation: fairy-spark 0.9s ease-out forwards;
+}
+@keyframes fairy-spark {
+  from { opacity: 0.9; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(7px) scale(0.2); }
 }

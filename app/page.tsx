@@ -2,7 +2,7 @@ import "katex/dist/katex.min.css";
 import BrainZoom from "./components/mind/BrainZoom";
 import { loadMind } from "@/lib/mind";
 import LocalTime from "./components/LocalTime";
-import SkyDoodle from "./components/SkyDoodle";
+import SkyFairy from "./components/SkyFairy";
 
 const link = "text-blue-600 hover:underline dark:text-blue-400";
 
@@ -23,11 +23,11 @@ export default function HomePage() {
   const mind = loadMind();
   return (
     <div className="relative font-sans">
-      <SkyDoodle />
+      <SkyFairy />
       <div className="mx-auto max-w-2xl px-6 py-20 text-[17px] leading-relaxed">
-        <div className="flex items-center justify-between gap-6">
+        <div data-fairy-sky className="flex items-center justify-between gap-6">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">
+            <h1 data-perch="text" className="text-3xl font-semibold tracking-tight">
               Anthony Du <span className="font-normal text-neutral-500">(杜安东)</span>
             </h1>
             <p className="mt-2">
