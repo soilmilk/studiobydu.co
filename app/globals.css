@@ -393,10 +393,9 @@ html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
 
 .fairy-spark {
   position: absolute; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 9999px;
-  background: rgb(96 165 250); box-shadow: 0 0 4px rgb(96 165 250 / 0.8);
+  background: rgb(165 243 252); box-shadow: 0 0 5px rgb(56 189 248 / 0.9);
   animation: fairy-spark 0.9s ease-out forwards;
 }
-.fairy-spark-wisp { background: rgb(165 243 252); box-shadow: 0 0 5px rgb(56 189 248 / 0.9); }
 @keyframes fairy-spark {
   from { opacity: 0.9; transform: translateY(0) scale(1); }
   to   { opacity: 0; transform: translateY(7px) scale(0.2); }

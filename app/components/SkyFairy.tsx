@@ -3,21 +3,6 @@
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useId, useRef } from "react";
 
-// Two fairies, both drawn for this page. Each is seen from the front with two pairs of wings that
-// flutter by squashing towards the body about the shoulder (the .fairy-wing keyframes in
-// app/globals.css); the left pair is the right pair mirrored, so the same origin is its own shoulder.
-
-// The doodle: a loopy head with a curl of hair, a wobbly little body and see-through wings.
-const HEAD =
-  "M20.4,10.2 C22.4,10 23.6,11.8 23.3,13.6 C23,15.4 21.2,16.5 19.5,16.1 C17.7,15.7 16.7,13.9 17.1,12.3 " +
-  "C17.5,10.7 18.8,9.9 20.6,10.3 M20.2,10 C19.4,8.2 20.4,6.6 22,7.2 C23,7.6 22.8,8.8 21.9,8.8";
-const BODY =
-  "M19.3,16.4 C17.4,19.2 16.6,23.4 17.8,26.8 C18.4,28.4 18,30 16.8,31.2 M20.9,16.4 C22.9,19.4 23.4,23.4 22,26.8 " +
-  "C21.4,28.2 21.9,29.8 23.2,30.8 M17.9,26.6 C19.3,27.4 20.7,27.4 22,26.6";
-const WINGS =
-  "M18.8,18.6 C15.6,13.6 9.6,9.8 6.4,12.4 C3.6,14.8 6.6,19.6 12.6,19.8 C15,19.9 17.2,19.5 18.8,19.2 " +
-  "M18.8,20.2 C15.4,21.4 11,23.8 10.8,26.8 C10.6,29.4 14,28.8 16,26.4 C17.4,24.6 18.4,22.4 18.8,20.6";
-
 // Where on the boy's hair it can land, as fractions of the drawing: points along the top of the hair.
 const HAIR_TOP: [number, number][] = [
   [0.32, 0.122],
@@ -33,54 +18,10 @@ type Box = { x0: number; x1: number; y0: number; y1: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-function DoodleFairy({ id }: { id: string }) {
-  return (
-    <svg
-      viewBox="0 4 40 30"
-      width={30}
-      height={22.5}
-      className="overflow-visible"
-      aria-hidden
-    >
-      <defs>
-        <radialGradient id={`${id}-glow`}>
-          <stop offset="0" stopColor="rgb(96 165 250)" stopOpacity="0.45" />
-          <stop offset="1" stopColor="rgb(96 165 250)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="20" cy="18" r="13" fill={`url(#${id}-glow)`} />
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-neutral-800 dark:text-neutral-200"
-      >
-        <path
-          d={WINGS}
-          className="fairy-wing"
-          style={{ transformOrigin: "19px 19.5px" }}
-          fill="currentColor"
-          fillOpacity={0.07}
-        />
-        <g transform="matrix(-1 0 0 1 40 0)">
-          <path
-            d={WINGS}
-            className="fairy-wing"
-            style={{ transformOrigin: "19px 19.5px" }}
-            fill="currentColor"
-            fillOpacity={0.07}
-          />
-        </g>
-        <path d={HEAD} />
-        <path d={BODY} />
-      </g>
-    </svg>
-  );
-}
-
-// The wisp: a small glowing body with a bright core, pale wings and a halo, flying quick and twitchy.
+// A glowing fairy, drawn for this page: a small body with a bright core, pale see-through wings and
+// a halo, seen from the front. The wings flutter by squashing towards the body about the shoulder
+// (the .fairy-wing keyframes in app/globals.css); the left pair is the right pair mirrored, so the
+// same origin is its own shoulder.
 const WISP_WINGS = [
   "M19,19.5 C15.5,13 9.5,9.4 7.4,12 C5.4,14.6 9.6,19.4 19,20.6",
   "M19,21.4 C15.2,23 12,26.4 13,28.4 C14,30.2 17.4,27 19.2,22.6",
@@ -135,38 +76,13 @@ function WispFairy({ id }: { id: string }) {
   );
 }
 
-type Kind = "doodle" | "wisp";
-const KINDS: Record<
-  Kind,
-  {
-    Sprite: (p: { id: string }) => React.ReactElement;
-    feet: Pt; // the point, in px from the sprite's top left, that rests on a perch
-    speed: number; // top cruising speed, px/s
-    darts: [number, number]; // seconds between sudden darts
-    spark: string;
-    firstAt: number; // seconds after load before it first appears
-  }
-> = {
-  doodle: {
-    Sprite: DoodleFairy,
-    feet: { x: 15, y: 20.25 },
-    speed: 95,
-    darts: [0.25, 0.9],
-    spark: "fairy-spark",
-    firstAt: 2,
-  },
-  wisp: {
-    Sprite: WispFairy,
-    feet: { x: 13, y: 17.6 },
-    speed: 130,
-    darts: [0.12, 0.5],
-    spark: "fairy-spark fairy-spark-wisp",
-    firstAt: 4.5,
-  },
-};
+const FEET: Pt = { x: 13, y: 17.6 }; // the point, in px from the sprite's top left, that rests on a perch
+const SPEED = 130; // top cruising speed, px/s
+const DARTS: [number, number] = [0.12, 0.5]; // seconds between sudden darts
+const FIRST_AT = 2; // seconds after load before it first appears
 
 /**
- * A fairy that lives in the space above the header (kind "doodle" or "wisp"; the page has one of each). It wanders there erratically, drifting and
+ * A fairy that lives in the space above the header. It wanders there erratically, drifting and
  * darting with a faint trail of sparkles; now and then it lands on the top of the name or on the
  * boy's hair, rests a few seconds and takes off again; and sometimes it vanishes in a puff of
  * sparkles and turns up somewhere else.
@@ -177,13 +93,11 @@ const KINDS: Record<
  * that sets transforms directly, so React never re-renders while it flies. Decorative: hidden from
  * screen readers, ignores the pointer, and absent with reduced motion.
  */
-export default function SkyFairy({ kind = "doodle" }: { kind?: Kind }) {
+export default function SkyFairy() {
   const reduced = useReducedMotion();
   const layer = useRef<HTMLDivElement>(null);
   const sprite = useRef<HTMLDivElement>(null);
   const id = useId().replace(/:/g, "");
-  const cfg = KINDS[kind];
-  const FEET = cfg.feet;
 
   useEffect(() => {
     if (reduced) return;
@@ -253,7 +167,7 @@ export default function SkyFairy({ kind = "doodle" }: { kind?: Kind }) {
     let target: Pt & { perch?: boolean } = somewhere(box);
     let aimed = 0; // when the current target was picked; a target not reached in 8s is given up
     let mode: Mode = "hidden";
-    let until = performance.now() / 1000 + cfg.firstAt; // first appearance a moment after load
+    let until = performance.now() / 1000 + FIRST_AT; // first appearance a moment after load
     let nextDart = 0;
     let nextSpark = 0;
     let tilt = 0;
@@ -264,7 +178,7 @@ export default function SkyFairy({ kind = "doodle" }: { kind?: Kind }) {
     const spark = (at: Pt, spread = 0) => {
       if (root.childElementCount > 40) return;
       const s = document.createElement("span");
-      s.className = cfg.spark;
+      s.className = "fairy-spark";
       s.style.left = `${at.x + rand(-spread, spread)}px`;
       s.style.top = `${at.y + rand(-spread, spread)}px`;
       s.addEventListener("animationend", () => s.remove());
@@ -323,7 +237,7 @@ export default function SkyFairy({ kind = "doodle" }: { kind?: Kind }) {
         const dy = target.y - p.y;
         const dist = Math.hypot(dx, dy);
         // steer for the target, slowing on approach...
-        const speed = Math.min(cfg.speed, dist * (target.perch ? 2.6 : 1.8));
+        const speed = Math.min(SPEED, dist * (target.perch ? 2.6 : 1.8));
         const want =
           dist > 0.01
             ? { x: (dx / dist) * speed, y: (dy / dist) * speed }
@@ -338,7 +252,7 @@ export default function SkyFairy({ kind = "doodle" }: { kind?: Kind }) {
             const a = rand(0, Math.PI * 2);
             const f = rand(35, 90);
             v = { x: v.x + Math.cos(a) * f, y: v.y + Math.sin(a) * f * 0.7 };
-            nextDart = now + rand(cfg.darts[0], cfg.darts[1]);
+            nextDart = now + rand(DARTS[0], DARTS[1]);
           }
         }
         p = { x: p.x + v.x * dt, y: p.y + v.y * dt };
@@ -387,7 +301,7 @@ export default function SkyFairy({ kind = "doodle" }: { kind?: Kind }) {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
     };
-  }, [reduced, cfg, FEET]);
+  }, [reduced]);
 
   if (reduced) return null;
 
@@ -402,7 +316,7 @@ export default function SkyFairy({ kind = "doodle" }: { kind?: Kind }) {
         className="fairy absolute left-0 top-0"
         style={{ opacity: 0, transformOrigin: `${FEET.x}px ${FEET.y}px` }}
       >
-        <cfg.Sprite id={id} />
+        <WispFairy id={id} />
       </div>
     </div>
   );

@@ -23,8 +23,7 @@ export default function HomePage() {
   const mind = loadMind();
   return (
     <div className="relative font-sans">
-      <SkyFairy kind="doodle" />
-      <SkyFairy kind="wisp" />
+      <SkyFairy />
       <div className="mx-auto max-w-2xl px-6 py-20 text-[17px] leading-relaxed">
         <div data-fairy-sky className="flex items-center justify-between gap-6">
           <div>
