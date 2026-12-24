@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useId, useRef } from "react";
 import { HAIR_MASK, HAIR_OUTLINE } from "./hair";
 
 const N = 1254; // the drawing's size in pixels; the SVG works in these units
-const MAX_WARP = 60; // how far a strand can be pushed, in drawing pixels, at full energy
+const MAX_WARP = 20; // how far a strand can be pushed, in drawing pixels (about 2.5 screen px), at full energy
 const MAX_SHIFT = 90; // the noise is slid around at most this far (the filter region has this much margin)
 
 function inHair(x: number, y: number) {
