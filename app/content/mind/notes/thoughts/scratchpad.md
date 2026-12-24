@@ -1,3 +1,4 @@
+- onboarding
 - visit nyc
 - go kayaking
 - street food
