@@ -308,16 +308,17 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="absolute left-0 right-0 top-0 z-10 flex items-center gap-3 px-6 py-5 text-[15px]">
+            {/* Solid, so a note scrolling underneath doesn't show through; one line, the trail cut short if needed. */}
+            <div className="absolute left-0 right-0 top-0 z-10 flex items-center gap-3 bg-white px-6 py-5 text-[15px] dark:bg-black">
               <button
                 ref={backRef}
                 type="button"
                 onClick={up}
-                className="rounded text-blue-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-blue-400"
+                className="shrink-0 whitespace-nowrap rounded text-blue-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-blue-400"
               >
                 ← back
               </button>
-              <span className="text-neutral-400 dark:text-neutral-500">
+              <span className="min-w-0 truncate text-neutral-400 dark:text-neutral-500">
                 {["brain dump", ...trail.map((n) => n.label)].join(" / ")}
               </span>
             </div>
