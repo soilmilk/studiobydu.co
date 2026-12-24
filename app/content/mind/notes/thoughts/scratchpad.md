@@ -1,0 +1,6 @@
+- visit nyc
+- go kayaking
+- street food
+- learn cooking? when
+- style
+- the ball
