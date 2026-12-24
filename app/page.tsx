@@ -3,6 +3,7 @@ import BrainZoom from "./components/mind/BrainZoom";
 import { loadMind } from "@/lib/mind";
 import LocalTime from "./components/LocalTime";
 import SkyFairy from "./components/SkyFairy";
+import SoundToggle from "./components/SoundToggle";
 
 const link = "text-blue-600 hover:underline dark:text-blue-400";
 
@@ -24,6 +25,7 @@ export default function HomePage() {
   return (
     <div className="relative font-sans">
       <SkyFairy />
+      <SoundToggle />
       <div className="mx-auto max-w-2xl px-6 py-20 text-[17px] leading-relaxed">
         <div data-fairy-sky className="flex items-center justify-between gap-6">
           <div>

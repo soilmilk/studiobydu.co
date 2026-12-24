@@ -2,6 +2,7 @@
 
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useId, useRef } from "react";
+import { sound } from "@/lib/sound";
 
 // Where on the boy's hair it can land, as fractions of the drawing: points along the top of the hair.
 const HAIR_TOP: [number, number][] = [
@@ -232,10 +233,21 @@ export default function SkyFairy() {
       }
     };
 
+    // where it is across the screen, for its sounds: -1 at the left edge, 1 at the right
+    const pan = () => {
+      const o = root.getBoundingClientRect();
+      return Math.max(
+        -1,
+        Math.min(1, ((o.left + p.x) / window.innerWidth) * 2 - 1),
+      );
+    };
+    let nextChime = 0;
+
     const pop = (e: PointerEvent) => {
       if (mode !== "fly" && mode !== "perch") return;
       e.preventDefault();
       burst({ x: p.x, y: p.y - FEET.y * 0.45 });
+      sound.pop(pan());
       el.dataset.pop = "1";
       el.dataset.perched = "";
       show(false);
@@ -276,6 +288,7 @@ export default function SkyFairy() {
         mode = "fly";
         el.dataset.pop = "";
         show(true);
+        sound.appear(pan());
         for (let i = 0; i < 6; i++) spark({ x: p.x, y: p.y - FEET.y / 2 }, 8);
       } else if (mode === "vanish" && now >= until) {
         mode = "hidden";
@@ -319,6 +332,10 @@ export default function SkyFairy() {
             y: Math.min(box.y1, Math.max(box.y0, p.y)),
           };
         }
+        if (now >= nextChime) {
+          if (nextChime) sound.twinkle(pan());
+          nextChime = now + rand(2.5, 6);
+        }
         if (now >= nextSpark) {
           spark({ x: p.x + rand(-3, 3), y: p.y - FEET.y * 0.45 });
           nextSpark = now + rand(0.06, 0.14);
@@ -330,6 +347,7 @@ export default function SkyFairy() {
             v = { x: 0, y: 0 };
             mode = "perch";
             el.dataset.perched = "1";
+            sound.land(pan());
             until = now + rand(1.8, 5);
           } else choose(now);
         }
