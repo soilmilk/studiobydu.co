@@ -371,28 +371,28 @@ html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
   .ink-drop { transform: scale(0.8); }
 }
 
-/* ---------- The eagle over the header (app/components/SkyEagle.tsx) ---------- */
+/* ---------- The flying doodle over the header (app/components/SkyDoodle.tsx) ---------- */
 /* One 4.2s cycle: three wingbeats, then a glide with the wings half raised. A beat is the wing
    scaling through edge-on (0) to below the body (negative) about its shoulder. The body lifts a
    little on each downstroke. */
-.eagle-wing { transform-box: view-box; }
-.eagle-wing-near { transform-origin: 74px 47px; animation: eagle-near 4.2s ease-in-out infinite; }
-.eagle-wing-far { transform-origin: 80px 45px; animation: eagle-far 4.2s ease-in-out infinite; }
-.eagle { animation: eagle-lift 4.2s ease-in-out infinite; }
+.doodle-wing { transform-box: view-box; }
+.doodle-wing-near { transform-origin: 73px 48px; animation: doodle-near 4.2s ease-in-out infinite; }
+.doodle-wing-far { transform-origin: 79px 46.5px; animation: doodle-far 4.2s ease-in-out infinite; }
+.doodle { animation: doodle-lift 4.2s ease-in-out infinite; }
 
-@keyframes eagle-near {
+@keyframes doodle-near {
   0%, 60%, 100% { transform: scaleY(0.35); }
   8%, 28%, 48% { transform: scaleY(1); }
   18%, 38%     { transform: scaleY(-0.8); }
   80%          { transform: scaleY(0.42); }
 }
-@keyframes eagle-far {
+@keyframes doodle-far {
   0%, 60%, 100% { transform: scale(0.86, 0.32); }
   8%, 28%, 48% { transform: scale(0.86, 0.9); }
   18%, 38%     { transform: scale(0.86, -0.7); }
   80%          { transform: scale(0.86, 0.38); }
 }
-@keyframes eagle-lift {
+@keyframes doodle-lift {
   0%, 60%, 100% { transform: translateY(0); }
   18%, 38%     { transform: translateY(-2px); }
   8%, 28%, 48% { transform: translateY(1px); }
