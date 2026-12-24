@@ -162,7 +162,11 @@ export const TOPICS: MindNode[] = [
     children: [
       { id: "chinese", label: "chinese" },
       { id: "philosophy", label: "philosophy" },
-      { id: "travel", label: "travel" },
+      {
+        id: "travel",
+        label: "travel",
+        children: [{ id: "banff", label: "banff" }],
+      },
     ],
   },
   {

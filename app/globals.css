@@ -328,3 +328,7 @@
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html[data-ink="in"]::view-transition-old(root) { z-index: 2; }
 html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
+
+/* Photos in a note (e.g. travel): full width, one after another. */
+.mind-note img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.mind-note p:has(> img) + p:has(> img) { margin-top: 1.5em; }

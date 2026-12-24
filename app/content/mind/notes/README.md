@@ -17,3 +17,16 @@ $$
 A leaf with a file gets a blue dot on its pill. Files are read at build time, so commit and push to publish.
 
 For an italic, gray closing line (like a postscript), wrap it in `<p class="aside">...</p>`.
+
+## Photos
+
+Put the image files in `public/mind/<path>/` and add one line per photo, with a short description in the brackets:
+
+```md
+![Moraine Lake and the Valley of the Ten Peaks, Banff](/mind/worldview/travel/banff/moraine-lake.jpg)
+
+![Another photo](/mind/worldview/travel/banff/another.jpg)
+```
+
+`worldview/travel/banff.md` is the template. Photos show full width, one after another. JPEGs about
+1–2000px on the long side keep the page fast.

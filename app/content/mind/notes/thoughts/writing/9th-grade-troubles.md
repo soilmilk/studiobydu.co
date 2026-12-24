@@ -6,4 +6,4 @@ Our town has an annual homecoming parade that takes place downtown. Lucky for me
 
 Five minutes later, we hit the end of the parade to my disappointment. After the adrenaline wore off, some of our fellow members waved goodbye and left. Others walked back to the start. My friend and I took one look at each other and scrambled into the trailer. Several others took the note and climbed in after us. The rideback  was probably the best way to end this event - I swear we were going at least 30 miles per hour!
 
-*Oh to be young and free again . . .*
+<p class="aside">Oh to be young and free again . . .</p>

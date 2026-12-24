@@ -225,6 +225,14 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, up]);
 
+  /** Go back up to the level `depth` steps from the top (0 = the first screen), zooming out to the
+   *  pill that led down from there. */
+  const jump = (depth: number) => {
+    if (depth >= path.length) return;
+    setCustom({ dir: "out", o: origins.current[path.slice(0, depth + 1).join("/")] ?? CENTER });
+    setPath(path.slice(0, depth));
+  };
+
   const pick = (id: string, o: Origin) => {
     const next = [...path, id];
     origins.current[next.join("/")] = o;
@@ -319,7 +327,23 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
                 ← back
               </button>
               <span className="min-w-0 truncate text-neutral-400 dark:text-neutral-500">
-                {["brain dump", ...trail.map((n) => n.label)].join(" / ")}
+                {/* Every step but the current one jumps straight back to that level. */}
+                {["brain dump", ...trail.map((n) => n.label)].map((label, depth) => (
+                  <span key={depth}>
+                    {depth > 0 && " / "}
+                    {depth < path.length ? (
+                      <button
+                        type="button"
+                        onClick={() => jump(depth)}
+                        className="rounded hover:text-black hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:hover:text-white"
+                      >
+                        {label}
+                      </button>
+                    ) : (
+                      <span className="text-neutral-600 dark:text-neutral-300">{label}</span>
+                    )}
+                  </span>
+                ))}
               </span>
             </div>
 
