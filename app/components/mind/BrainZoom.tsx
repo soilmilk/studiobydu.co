@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
+import { sound } from "@/lib/sound";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MindNodeData } from "@/lib/mind";
 import InkBottle from "./InkBottle";
@@ -87,7 +88,11 @@ function Pill({
     <div style={{ transform: `translate(${j.x}px, ${j.y}px)` }}>
       <motion.button
         type="button"
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") sound.hover();
+        }}
         onClick={(e) => {
+          sound.click();
           const r = e.currentTarget.getBoundingClientRect();
           onPick({ x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight });
         }}

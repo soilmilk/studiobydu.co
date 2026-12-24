@@ -228,6 +228,8 @@ function stopMusic() {
   }, 1400);
 }
 
+let lastRustle = 0;
+
 function ready() {
   return on && ctx && ctx.state === "running" ? ctx : null;
 }
@@ -266,6 +268,90 @@ export const sound = {
     };
     window.addEventListener("pointerdown", go);
     window.addEventListener("keydown", go);
+  },
+
+  /** A soft, dry tick when the pointer moves onto a button. */
+  hover() {
+    const c = ready();
+    if (!c) return;
+    const t = c.currentTime;
+    const o = c.createOscillator();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(2200, t);
+    o.frequency.exponentialRampToValueAtTime(1500, t + 0.03);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.035, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    o.connect(g).connect(master);
+    o.start(t);
+    o.stop(t + 0.05);
+  },
+
+  /** A chunky, blocky button click: a short knock of filtered noise over a low square tick. */
+  click() {
+    const c = ready();
+    if (!c) return;
+    const t = c.currentTime;
+    const knock = c.createBufferSource();
+    knock.buffer = noise(c, 0.08);
+    const band = c.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = 1700;
+    band.Q.value = 2.5;
+    const kg = c.createGain();
+    kg.gain.setValueAtTime(0.0001, t);
+    kg.gain.exponentialRampToValueAtTime(0.28, t + 0.002);
+    kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    knock.connect(band).connect(kg).connect(master);
+    knock.start(t);
+    knock.stop(t + 0.08);
+
+    const tick = c.createOscillator();
+    tick.type = "square";
+    tick.frequency.setValueAtTime(520, t);
+    tick.frequency.exponentialRampToValueAtTime(260, t + 0.04);
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 1800;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    tick.connect(lp).connect(g).connect(master);
+    tick.start(t);
+    tick.stop(t + 0.06);
+  },
+
+  /** A brief swish of hair, amount 0..1. Called often while ruffling, so it rate-limits itself. */
+  rustle(amount = 0.3) {
+    const c = ready();
+    if (!c) return;
+    const t = c.currentTime;
+    if (t - lastRustle < 0.09) return;
+    lastRustle = t;
+    const a = Math.min(1, Math.max(0.15, amount));
+    const len = rand(0.16, 0.26);
+    const src = c.createBufferSource();
+    src.buffer = noise(c, len + 0.05);
+    const band = c.createBiquadFilter();
+    band.type = "bandpass";
+    band.Q.value = 0.7;
+    band.frequency.setValueAtTime(rand(2600, 3800), t);
+    band.frequency.linearRampToValueAtTime(rand(4500, 6500), t + len);
+    const hp = c.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 1500;
+    const g = c.createGain();
+    const peak = 0.11 * a;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + len * 0.35);
+    g.gain.linearRampToValueAtTime(0.0001, t + len);
+    const panner = c.createStereoPanner();
+    panner.pan.value = rand(-0.25, 0.25);
+    src.connect(band).connect(hp).connect(g).connect(panner).connect(master);
+    src.start(t);
+    src.stop(t + len + 0.05);
   },
 
   /** A few quick, quiet high notes while the fairy flies. pan: -1 (left) to 1 (right). */

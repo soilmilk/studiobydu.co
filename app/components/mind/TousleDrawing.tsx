@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useId, useRef } from "react";
+import { sound } from "@/lib/sound";
 import { HAIR_MASK, HAIR_OUTLINE } from "./hair";
 
 const N = 1254; // the drawing's size in pixels; the SVG works in these units
@@ -156,7 +157,10 @@ const TousleDrawing = forwardRef<
         last = null;
         return;
       }
-      if (!wasIn) stir(0.3, 1); // just arriving on the hair ruffles it a little
+      if (!wasIn) {
+        stir(0.3, 1); // just arriving on the hair ruffles it a little
+        sound.rustle(0.4);
+      }
       wasIn = true;
       if (last) {
         const dx = e.clientX - last.x;
@@ -165,6 +169,7 @@ const TousleDrawing = forwardRef<
         // every stroke pushes the hair the same way, so ruffling builds it up; let go and it swings
         // back past rest and sways (which way the locks sweep comes from lean, below)
         stir(Math.min(0.35, speed * 0.12), 1);
+        if (speed > 0.25) sound.rustle(speed * 0.5);
         // screen pixels to drawing pixels; the locks are swept the way the stroke went
         const s = (N / r.width) * 6;
         leanV = { x: leanV.x - dx * s, y: leanV.y - dy * s };
