@@ -319,3 +319,12 @@
 /* <p class="aside"> in a note: an italic, gray closing line */
 .mind-note .aside { font-style: italic; color: rgb(115 115 115); margin-top: 2em; }
 .dark .mind-note .aside { color: rgb(163 163 163); }
+
+/* ---------- Ink-bottle theme switch (app/components/mind/InkBottle.tsx) ---------- */
+/* The switch is a view transition: the blot's clip-path is animated from script, so the
+   default cross-fade is turned off. Going dark, the new page is revealed inside the spreading
+   ink; going light, the old dark page is drawn on top and shrinks back into the bottle. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-ink="in"]::view-transition-old(root) { z-index: 2; }
+html[data-ink="in"]::view-transition-new(root) { z-index: 1; }

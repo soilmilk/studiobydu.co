@@ -4,6 +4,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MindNodeData } from "@/lib/mind";
+import InkBottle from "./InkBottle";
 
 const SRC = "/media/boy-outline.png";
 // The emptiest point inside the hair, measured from the drawing: centre (x, y) and the radius
@@ -259,6 +260,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
         >
           <span className="h-[3px] w-[3px] rounded-full bg-black/25 transition-all duration-300 group-hover:h-[7px] group-hover:w-[7px] group-hover:bg-black/70 group-focus-visible:bg-black/70 dark:bg-white/25 dark:group-hover:bg-white/80 dark:group-focus-visible:bg-white/80" />
         </button>
+        <InkBottle />
       </div>
 
       {/* the dive: page fades out while the drawing grows until the inside of the head fills the screen.
