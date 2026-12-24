@@ -270,22 +270,36 @@ export const sound = {
     window.addEventListener("keydown", go);
   },
 
-  /** A soft, dry tick when the pointer moves onto a button. */
+  /** A low, muted click when the pointer moves onto a button: a lighter cousin of click(). */
   hover() {
     const c = ready();
     if (!c) return;
     const t = c.currentTime;
-    const o = c.createOscillator();
-    o.type = "triangle";
-    o.frequency.setValueAtTime(2200, t);
-    o.frequency.exponentialRampToValueAtTime(1500, t + 0.03);
+    const knock = c.createBufferSource();
+    knock.buffer = noise(c, 0.05);
+    const band = c.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = 850;
+    band.Q.value = 3;
+    const kg = c.createGain();
+    kg.gain.setValueAtTime(0.0001, t);
+    kg.gain.exponentialRampToValueAtTime(0.11, t + 0.002);
+    kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+    knock.connect(band).connect(kg).connect(master);
+    knock.start(t);
+    knock.stop(t + 0.05);
+
+    const tick = c.createOscillator();
+    tick.type = "sine";
+    tick.frequency.setValueAtTime(320, t);
+    tick.frequency.exponentialRampToValueAtTime(150, t + 0.03);
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.035, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.06, t + 0.002);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
-    o.connect(g).connect(master);
-    o.start(t);
-    o.stop(t + 0.05);
+    tick.connect(g).connect(master);
+    tick.start(t);
+    tick.stop(t + 0.05);
   },
 
   /** A chunky, blocky button click: a short knock of filtered noise over a low square tick. */
