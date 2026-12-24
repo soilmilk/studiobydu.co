@@ -45,8 +45,8 @@ export default function HomePage() {
             Previously I was at Midas, where I worked on RL post-training, agentic theorem-proving, and formal
             systems. Some highlights include our{" "}
             <A href="https://mi.inc/blog/midas-prover-imo-2026">IMO 2026 fullsolve</A> and{" "}
-            <A href="https://mi.inc/blog/midas-prover-solves-putnambench">PutnamBench</A> results (672/672). I was also a part of the{" "}
-            <A href="https://rossprogram.org/">Ross Mathematics Program</A> (&apos;24).
+            <A href="https://mi.inc/blog/midas-prover-solves-putnambench">PutnamBench</A> results (672/672). I was also lucky to be a part of the{" "}
+            <A href="https://rossprogram.org/">Ross Math Program</A> (&apos;24).
           </p>
           <p>
             Before that, I helped launch an esports league that went viral (shoutout{" "}
