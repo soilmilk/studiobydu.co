@@ -337,13 +337,13 @@ export const sound = {
     tick.stop(t + 0.06);
   },
 
-  /** A big swish of hair, amount 0..1: a whooshing sweep of noise plus a crackle of strands
+  /** A soft swish of hair, amount 0..1: a whooshing sweep of noise plus a crackle of strands
    *  brushing past each other. Called often while ruffling, so it rate-limits itself. */
   rustle(amount = 0.3) {
     const c = ready();
     if (!c) return;
     const t = c.currentTime;
-    if (t - lastRustle < 0.07) return;
+    if (t - lastRustle < 0.12) return;
     lastRustle = t;
     const a = Math.min(1, Math.max(0.3, amount));
     const len = rand(0.3, 0.45) * (0.7 + a * 0.5);
@@ -352,7 +352,7 @@ export const sound = {
     out.pan.linearRampToValueAtTime(rand(-0.5, 0.5), t + len);
     out.connect(master);
     const send = c.createGain();
-    send.gain.value = 0.25;
+    send.gain.value = 0.15;
     out.connect(send).connect(reverb);
 
     // the whoosh: wide noise swept up and back down, like a hand through hair
@@ -362,28 +362,28 @@ export const sound = {
     band.type = "bandpass";
     band.Q.value = 0.5;
     band.frequency.setValueAtTime(rand(1200, 1800), t);
-    band.frequency.exponentialRampToValueAtTime(rand(5000, 7000), t + len * 0.45);
+    band.frequency.exponentialRampToValueAtTime(rand(3400, 4400), t + len * 0.45);
     band.frequency.exponentialRampToValueAtTime(rand(2000, 2800), t + len);
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.26 * a, t + len * 0.3);
+    g.gain.linearRampToValueAtTime(0.11 * a, t + len * 0.4);
     g.gain.linearRampToValueAtTime(0.0001, t + len);
     src.connect(band).connect(g).connect(out);
     src.start(t);
     src.stop(t + len + 0.05);
 
     // the crackle: a scatter of tiny bright ticks, the strands themselves
-    const n = Math.round(6 + a * 10);
+    const n = Math.round(3 + a * 5);
     for (let i = 0; i < n; i++) {
       const at = t + rand(0, len * 0.85);
       const grain = c.createBufferSource();
       grain.buffer = noise(c, 0.012);
       const hp = c.createBiquadFilter();
       hp.type = "highpass";
-      hp.frequency.value = rand(4000, 8000);
+      hp.frequency.value = rand(3500, 6000);
       const gg = c.createGain();
       gg.gain.setValueAtTime(0.0001, at);
-      gg.gain.exponentialRampToValueAtTime(rand(0.04, 0.1) * a, at + 0.001);
+      gg.gain.exponentialRampToValueAtTime(rand(0.012, 0.03) * a, at + 0.001);
       gg.gain.exponentialRampToValueAtTime(0.0001, at + 0.01);
       grain.connect(hp).connect(gg).connect(out);
       grain.start(at);
