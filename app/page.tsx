@@ -72,7 +72,7 @@ export default function HomePage() {
 
         <div className="mt-8 flex items-center gap-4 text-neutral-300 dark:text-neutral-600">
           <a
-            href="https://www.linkedin.com/in/ravenor-davion/"
+            href="https://www.linkedin.com/in/anthonypdu/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
@@ -83,16 +83,14 @@ export default function HomePage() {
             </svg>
           </a>
           <a
-            href="https://www.instagram.com/anth0nydu/"
+            href="https://github.com/soilmilk"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram"
+            aria-label="GitHub"
             className="transition-colors hover:text-neutral-500 dark:hover:text-neutral-400"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="5.5" />
-              <circle cx="12" cy="12" r="4.4" />
-              <circle cx="17.6" cy="6.4" r="0.6" fill="currentColor" stroke="none" />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3" />
             </svg>
           </a>
         </div>
