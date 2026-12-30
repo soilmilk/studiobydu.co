@@ -375,12 +375,9 @@ export default function BrainZoom() {
             }}
             className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-800 dark:bg-black"
           >
-            <label htmlFor="brain-pw" className="text-[13px] text-neutral-500 dark:text-neutral-400">
-              password
-            </label>
-            <div className="mt-1.5 flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <input
-                id="brain-pw"
+                aria-label="Password"
                 type="password"
                 inputMode="numeric"
                 autoComplete="current-password"
