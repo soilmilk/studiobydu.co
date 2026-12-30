@@ -115,7 +115,20 @@ function Pill({
   );
 }
 
-export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
+const PW_KEY = "mind-pw"; // shared with NoteEditor, so unlocking once covers editing too
+
+async function fetchMind(password: string): Promise<MindNodeData[]> {
+  const res = await fetch("/api/mind/tree", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { mind?: MindNodeData[]; error?: string };
+  if (!res.ok || !data.mind) throw new Error(data.error ?? `Error ${res.status}`);
+  return data.mind;
+}
+
+export default function BrainZoom() {
   const reduced = !!useReducedMotion();
   const [phase, setPhase] = useState<Phase>("closed");
   const [geo, setGeo] = useState<Geo | null>(null);
@@ -132,13 +145,16 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   // the dive into the head already is one. (This is done on the view rather than with
   // AnimatePresence initial={false}, which would also stop the pills' drift inside it.)
   const navigated = useRef(false);
+  // The brain dump is fetched only after the password, so it isn't in the page source.
+  const [mind, setMind] = useState<MindNodeData[] | null>(null);
+  const [gate, setGate] = useState<{ guess: string; busy: boolean; error?: string } | null>(null);
   const [editing, setEditing] = useState(false);
   // Notes saved this visit, by path: shown right away, before the redeploy catches up.
   const [saved, setSaved] = useState<Record<string, { src: string; html: string | null }>>({});
 
   // The nodes along the path. trail[trail.length - 1] is the current one (none at the top layer).
   const trail: MindNodeData[] = [];
-  let level: MindNodeData[] | null = mind;
+  let level: MindNodeData[] | null = mind ?? [];
   for (const id of path) {
     const n: MindNodeData | undefined = level?.find((c) => c.id === id);
     if (!n) break;
@@ -147,7 +163,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   }
   const found = trail[trail.length - 1] ?? null;
   const node = found && saved[found.path] ? { ...found, ...saved[found.path] } : found;
-  const pills = node ? node.children : mind; // null when the current node is a leaf
+  const pills = node ? node.children : mind ?? []; // null when the current node is a leaf
 
   const measure = useCallback((): Geo | null => {
     const el = imgRef.current;
@@ -172,8 +188,7 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
     setCustom({ dir: "in", o: CENTER });
   };
 
-  const open = () => {
-    if (phase !== "closed") return;
+  const dive = () => {
     reset();
     navigated.current = false;
     history.pushState({ brain: true }, "", "#brain");
@@ -181,6 +196,47 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
     if (reduced) return setPhase("open");
     setGeo(measure());
     setPhase("diving");
+  };
+
+  const unlock = async (password: string) => {
+    setGate((g) => (g ? { ...g, busy: true, error: undefined } : g));
+    try {
+      const m = await fetchMind(password);
+      try {
+        sessionStorage.setItem(PW_KEY, password);
+      } catch {}
+      setMind(m);
+      setGate(null);
+      return true;
+    } catch (e) {
+      const error = (e as Error).message;
+      if (error === "Wrong password") {
+        try {
+          sessionStorage.removeItem(PW_KEY);
+        } catch {}
+      }
+      setGate((g) => ({ guess: "", ...g, busy: false, error }));
+      return false;
+    }
+  };
+
+  // The dot: dive straight in once unlocked; otherwise ask for the password first.
+  const open = async () => {
+    if (phase !== "closed") return;
+    if (gate) return setGate(null); // a second click on the dot puts the prompt away
+    if (mind) return dive();
+    let saved: string | null = null;
+    try {
+      saved = sessionStorage.getItem(PW_KEY);
+    } catch {}
+    if (saved && (await unlock(saved))) return dive();
+    setGate((g) => g ?? { guess: "", busy: false });
+  };
+
+  const submitGate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!gate?.guess || gate.busy) return;
+    if (await unlock(gate.guess)) dive();
   };
 
   const beginClose = useCallback(() => {
@@ -208,8 +264,23 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
   }, [close, path]);
 
   // Open straight into the brain dump when the page is loaded at /#brain.
+  // (Only once unlocked: a visitor without the password gets the prompt instead.)
   useEffect(() => {
-    if (location.hash === "#brain") setPhase("open");
+    if (location.hash !== "#brain") return;
+    history.replaceState(null, "", location.pathname + location.search);
+    let saved: string | null = null;
+    try {
+      saved = sessionStorage.getItem(PW_KEY);
+    } catch {}
+    if (!saved) return setGate({ guess: "", busy: false });
+    fetchMind(saved)
+      .then((m) => {
+        setMind(m);
+        history.pushState({ brain: true }, "", "#brain");
+        pushed.current = true;
+        setPhase("open");
+      })
+      .catch(() => setGate({ guess: "", busy: false }));
   }, []);
 
   useEffect(() => {
@@ -296,6 +367,40 @@ export default function BrainZoom({ mind }: { mind: MindNodeData[] }) {
         </button>
         <InkDrip />
         <InkBottle />
+        {gate && (
+          <form
+            onSubmit={submitGate}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setGate(null);
+            }}
+            className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-800 dark:bg-black"
+          >
+            <label htmlFor="brain-pw" className="text-[13px] text-neutral-500 dark:text-neutral-400">
+              password to come in
+            </label>
+            <div className="mt-1.5 flex items-center gap-2">
+              <input
+                id="brain-pw"
+                type="password"
+                inputMode="numeric"
+                autoComplete="current-password"
+                autoFocus
+                value={gate.guess}
+                onChange={(e) => setGate({ ...gate, guess: e.target.value, error: undefined })}
+                className="min-w-0 flex-1 rounded-full border border-neutral-300 bg-transparent px-3 py-1 text-[15px] outline-none focus:border-black dark:border-neutral-700 dark:focus:border-white"
+              />
+              <button
+                type="submit"
+                aria-label="Unlock"
+                disabled={!gate.guess || gate.busy}
+                className="rounded-full border border-neutral-300 px-2.5 py-1 text-[15px] transition-colors hover:border-black disabled:opacity-40 dark:border-neutral-700 dark:hover:border-white"
+              >
+                {gate.busy ? "…" : "→"}
+              </button>
+            </div>
+            {gate.error && <p className="mt-1.5 text-[13px] text-red-600 dark:text-red-400">{gate.error}</p>}
+          </form>
+        )}
       </div>
 
       {/* the dive: page fades out while the drawing grows until the inside of the head fills the screen.

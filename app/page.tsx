@@ -1,6 +1,5 @@
 import "katex/dist/katex.min.css";
 import BrainZoom from "./components/mind/BrainZoom";
-import { loadMind } from "@/lib/mind";
 import LocalTime from "./components/LocalTime";
 import SkyFairy from "./components/SkyFairy";
 import SoundToggle from "./components/SoundToggle";
@@ -21,7 +20,6 @@ function A({ href, children }: { href: string; children: React.ReactNode }) {
 }
 
 export default function HomePage() {
-  const mind = loadMind();
   return (
     <div className="relative font-sans">
       <SkyFairy />
@@ -39,7 +37,7 @@ export default function HomePage() {
             </p>
             <LocalTime />
           </div>
-          <BrainZoom mind={mind} />
+          <BrainZoom />
         </div>
 
         <div className="mt-10 space-y-5">
