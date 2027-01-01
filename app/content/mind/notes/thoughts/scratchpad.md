@@ -1,7 +1,8 @@
-- onboarding
+- quant ai roles + frontier labs
 - visit nyc
+- style (msb)
+- the ball
+- 23-25 target ig?
 - go kayaking
 - street food
 - learn cooking? when
-- style
-- the ball
