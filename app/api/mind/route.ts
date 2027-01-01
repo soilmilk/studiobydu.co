@@ -15,6 +15,34 @@ const REPO = process.env.GITHUB_REPO ?? "soilmilk/studiobydu.co";
 const BRANCH = process.env.GITHUB_BRANCH ?? "main";
 const MAX = 200_000;
 
+/** Why a save was refused, in words: which kind of token the server has (never the token itself)
+ *  and whether GitHub lets it write to the repo. */
+async function diagnose(token: string, headers: Record<string, string>) {
+  const kind = token.startsWith("github_pat_")
+    ? "a fine-grained token"
+    : token.startsWith("ghp_")
+      ? "a classic token"
+      : "a token of unknown type";
+  const ending = token.slice(-4);
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers, cache: "no-store" });
+    if (r.status === 401) return `The server has ${kind} ending in …${ending}, and GitHub says it is invalid or expired.`;
+    const repo = (await r.json()) as { permissions?: { push?: boolean } };
+    const scopes = r.headers.get("x-oauth-scopes");
+    const push = repo.permissions?.push;
+    return (
+      `The server has ${kind} ending in …${ending}. ` +
+      (push === true
+        ? "GitHub says it can push to the repo, so check the token's Contents permission."
+        : `GitHub says it cannot write to ${REPO}` +
+          (scopes !== null ? ` (its scopes: ${scopes || "none"}; it needs "repo").` : " (it needs Contents: Read and write on this repo).")) +
+      " After changing the token in Vercel, redeploy."
+    );
+  } catch {
+    return `The server has ${kind} ending in …${ending}.`;
+  }
+}
+
 async function commit(rel: string, src: string) {
   const token = process.env.GITHUB_TOKEN;
   const file = `app/content/mind/notes/${rel}.md`;
@@ -43,7 +71,7 @@ async function commit(rel: string, src: string) {
       ...(sha ? { sha } : {}),
     }),
   });
-  if (!res.ok) throw new Error(`GitHub said ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`GitHub said ${res.status}. ${await diagnose(token, headers)}`);
 }
 
 export async function POST(req: Request) {
