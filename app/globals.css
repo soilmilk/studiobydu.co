@@ -329,6 +329,13 @@
 html[data-ink="in"]::view-transition-old(root) { z-index: 2; }
 html[data-ink="in"]::view-transition-new(root) { z-index: 1; }
 
+/* Tables in a note (e.g. chinese/words): light rules between rows, scrolls sideways on a phone. */
+.mind-note table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.95em; }
+.mind-note th { text-align: left; font-weight: 600; color: rgb(115 115 115); }
+.mind-note th, .mind-note td { padding: 0.45em 1.4em 0.45em 0; border-bottom: 1px solid rgb(229 229 229); vertical-align: top; }
+.dark .mind-note th, .dark .mind-note td { border-color: rgb(38 38 38); }
+.mind-note td:first-child { white-space: nowrap; }
+
 /* Photos in a note (e.g. travel): full width, one after another. */
 .mind-note img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .mind-note p:has(> img) + p:has(> img) { margin-top: 1.5em; }
