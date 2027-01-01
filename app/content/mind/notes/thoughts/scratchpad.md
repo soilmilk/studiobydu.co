@@ -1,4 +1,5 @@
 - quant ai roles + frontier labs
+- practice chinese w joseph?
 - visit nyc
 - style (msb)
 - the ball
