@@ -17,6 +17,5 @@ Supercars
 
 - the ball
 - 23-25 target ig?
-- go kayaking
-- street food
+- china trip
 - learn cooking? when
